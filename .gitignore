@@ -8,3 +8,11 @@ media/
 private_media/
 *.sql
 .DS_Store
+
+# Local database backups
+/backups/
+
+# Generated static files
+/staticfiles/
+# Local settings backup
+/fixit/settings.py.backup
