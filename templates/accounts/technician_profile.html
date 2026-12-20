@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Profil Teknisi - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'technician_dashboard' %}">Dashboard Teknisi</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Profil Profesional</span>
+            </nav>
+            <h1>Profil Profesional</h1>
+            <p>Perbarui data profil publik, foto, area layanan, ketersediaan, dan portofolio pekerjaan Anda.</p>
+        </div>
+        <span class="status-badge" data-status="{{ profile.verification_status }}">{{ profile.get_verification_status_display }}</span>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 900px;">
+        {% if profile.rejection_note %}
+        <div class="alert alert-danger mb-4" role="alert">
+            <i class="bi bi-x-circle" aria-hidden="true"></i>
+            <span><strong>Catatan penolakan:</strong> {{ profile.rejection_note }}</span>
+        </div>
+        {% endif %}
+
+        <div class="fx-panel fx-panel-pad fx-form-card mb-4">
+            <h2 class="h5 fw-bold mb-3">Informasi Dasar</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="phone">Nomor telepon</label>
+                        <input id="phone" name="phone" type="tel" class="form-control" value="{{ request.user.phone }}" placeholder="081234567890">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="whatsapp_number">Nomor WhatsApp (privat, format 08 / 62)</label>
+                        <input id="whatsapp_number" name="whatsapp_number" type="tel" class="form-control" value="{{ request.user.whatsapp_number|default:request.user.phone }}" placeholder="081234567890">
+                    </div>
+                    <div class="col-12">
+                        <label class="d-flex align-items-center gap-2 small fw-semibold">
+                            <input type="checkbox" name="whatsapp_consent" {% if request.user.whatsapp_consent %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--fx-teal-deep);">
+                            <span>Izinkan komunikasi WhatsApp untuk pesanan yang sudah diterima (nomor tetap disembunyikan dari publik)</span>
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="avatar">Foto profil</label>
+                        <input id="avatar" name="avatar" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control">
+                    </div>
+                </div>
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn fx-btn-primary mt-2">Simpan Profil</button>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="fx-panel fx-panel-pad h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Layanan &amp; Harga</h2>
+                        <a href="{% url 'technician_pricing_list' %}" class="btn fx-btn-outline btn-sm">Kelola Harga</a>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for link in offered_services %}
+                        <span class="fx-badge">{{ link.service.name }}</span>
+                        {% empty %}
+                        <p class="fx-muted small mb-0">Belum ada layanan aktif yang dipilih.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="fx-panel fx-panel-pad h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Portofolio</h2>
+                        <a href="{% url 'technician_portfolio_create' %}" class="btn fx-btn-accent btn-sm">Tambah</a>
+                    </div>
+                    {% for portfolio in portfolios %}
+                    <div class="d-flex justify-content-between align-items-center gap-2 border-bottom py-2">
+                        <div>
+                            <strong class="d-block small">{{ portfolio.title }}</strong>
+                            {% if portfolio.completed_at %}<small class="fx-muted">{{ portfolio.completed_at }}</small>{% endif %}
+                        </div>
+                        <form method="post" action="{% url 'technician_portfolio_delete' portfolio.pk %}" data-confirm="Hapus item portofolio ini?">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                        </form>
+                    </div>
+                    {% empty %}
+                    <p class="fx-muted small mb-0">Belum ada portofolio.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

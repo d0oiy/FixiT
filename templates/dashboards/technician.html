@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard Teknisi - FixIt{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboards.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="fx-ws-mobile-bar">
+    <strong>Ruang Teknisi</strong>
+    <button type="button" class="btn fx-btn-outline btn-sm" data-ws-toggle aria-expanded="false" aria-label="Buka menu teknisi">
+        <i class="bi bi-list" aria-hidden="true"></i> Menu
+    </button>
+</div>
+
+<div class="fx-ws-shell">
+    {% include 'components/workspace_sidebar_technician.html' with active_tab='overview' %}
+
+    <section class="fx-ws-main" aria-label="Ringkasan teknisi">
+        <div class="fx-ws-header">
+            <div>
+                <span class="fx-kicker">Ruang Kerja Teknisi</span>
+                <h1>{{ profile.display_name|default:request.user.username }}</h1>
+                <p>Kelola jadwal hari ini, permintaan masuk, tarif layanan, kalender ketersediaan, dan pendapatan Anda.</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                {% if profile %}
+                <span class="status-badge" data-status="{{ profile.verification_status }}">{{ profile.get_verification_status_display }}</span>
+                <span class="fx-badge {% if profile.is_available %}fx-badge-success{% else %}fx-badge-neutral{% endif %}">
+                    {% if profile.is_available %}Menerima Pesanan{% else %}Tidak Tersedia{% endif %}
+                </span>
+                {% endif %}
+                <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_pricing_list' %}">Layanan &amp; Harga</a>
+                <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_availability_settings' %}">Kalender</a>
+            </div>
+        </div>
+
+        {% if profile and profile.verification_status != 'VERIFIED' %}
+        <div class="alert alert-warning mb-4" role="status">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <div>
+                <strong>Profil Anda belum dapat tampil di pencarian publik.</strong>
+                {% if profile.verification_status == 'PENDING' %}
+                    Administrator sedang meninjau akun Anda. Pastikan profil profesional, tarif layanan, dan jadwal kerja sudah lengkap.
+                {% elif profile.rejection_note %}
+                    Catatan penolakan: {{ profile.rejection_note }}
+                {% else %}
+                    Perbarui data profil Anda untuk proses peninjauan ulang.
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if incoming %}
+        <div class="fx-focus-panel">
+            <div>
+                <span class="fx-kicker">Perlu Tanggapan Segera</span>
+                <h2>{{ incoming.count }} permintaan pesanan baru menunggu konfirmasi</h2>
+                <p>Tinjau detail alamat, deskripsi, dan jadwal pelanggan agar Anda dapat menerima atau mengusulkan jadwal baru.</p>
+            </div>
+            <a class="btn fx-btn-accent flex-shrink-0" href="{% url 'booking_list' %}">Tinjau Permintaan</a>
+        </div>
+        {% endif %}
+
+        <div class="fx-metrics-bar" aria-label="Ringkasan performa teknisi">
+            <div class="fx-metric-cell">
+                <span>Jadwal Hari Ini</span>
+                <strong>{{ today_schedule|length }}</strong>
+                <small>Batas harian: {{ profile.max_daily_bookings|default:5 }}</small>
+            </div>
+            <div class="fx-metric-cell">
+                <span>Permintaan Baru</span>
+                <strong>{{ incoming.count }}</strong>
+                <small>Menunggu konfirmasi</small>
+            </div>
+            <div class="fx-metric-cell">
+                <span>Pekerjaan Aktif &amp; Selesai</span>
+                <strong>{{ active|length }} &middot; {{ completed_count|default:0 }}</strong>
+                <small>Aktif diproses / selesai</small>
+            </div>
+            <div class="fx-metric-cell">
+                <span>Rating &amp; Pendapatan</span>
+                <strong>{{ profile.rating_average|default:"0.0" }} &middot; Rp {{ earnings|default:0|floatformat:0 }}</strong>
+                <small>Pendapatan bersih terverifikasi</small>
+            </div>
+        </div>
+
+        <div class="fx-ws-grid mb-4">
+            <article class="fx-panel">
+                <div class="fx-panel-head">
+                    <h2>Permintaan Masuk &amp; Jadwal Hari Ini</h2>
+                    <a href="{% url 'booking_list' %}" class="small fw-semibold text-decoration-none">Semua pesanan</a>
+                </div>
+                <ul class="fx-list-clean">
+                    {% for booking in incoming %}
+                    <li class="fx-list-row">
+                        <div>
+                            <strong>{{ booking.service.name }} <span class="fx-badge ms-1">Baru</span></strong>
+                            <small>{{ booking.customer.get_full_name|default:booking.customer.username }} &middot; {{ booking.scheduled_at|date:"d M Y, H:i" }} &middot; {{ booking.price_snapshot_summary }}</small>
+                        </div>
+                        <a class="btn fx-btn-primary btn-sm" href="{% url 'booking_detail' booking.public_code %}">Tinjau</a>
+                    </li>
+                    {% empty %}
+                        {% for booking in today_schedule %}
+                        <li class="fx-list-row">
+                            <div>
+                                <strong>{{ booking.service.name }} (Hari Ini)</strong>
+                                <small>{{ booking.scheduled_at|date:"H:i" }} &middot; {{ booking.get_status_display }}</small>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                {% if booking.wa_allowed %}
+                                <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Hubungi Customer via WhatsApp</a>
+                                {% elif booking.wa_missing_phone %}
+                                <small class="fx-muted">Nomor WhatsApp belum tersedia.</small>
+                                {% endif %}
+                                <a class="btn fx-btn-outline btn-sm" href="{% url 'booking_detail' booking.public_code %}">Buka</a>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="p-4">
+                            {% include 'components/empty_state.html' with icon='bi bi-inbox' title='Tidak ada permintaan baru' message='Permintaan layanan dan jadwal hari ini akan muncul di sini saat pesanan masuk.' %}
+                        </li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </article>
+
+            <aside class="d-flex flex-column gap-4">
+                <div class="fx-panel">
+                    <div class="fx-panel-head">
+                        <h2>Pekerjaan Aktif</h2>
+                        <a href="{% url 'job_list' %}" class="small fw-semibold text-decoration-none">Lihat semua</a>
+                    </div>
+                    <ul class="fx-list-clean">
+                        {% for booking in active|slice:":5" %}
+                        <li class="fx-list-row">
+                            <div>
+                                <strong>{{ booking.service.name }}</strong>
+                                <small>{{ booking.get_status_display }} &middot; {{ booking.scheduled_at|date:"d M, H:i" }}</small>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1 align-items-center">
+                                {% if booking.wa_allowed %}
+                                <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Hubungi Customer via WhatsApp</a>
+                                {% elif booking.wa_missing_phone %}
+                                <small class="fx-muted">Nomor WhatsApp belum tersedia.</small>
+                                {% endif %}
+                                <a class="btn fx-btn-outline btn-sm" href="{% url 'booking_detail' booking.public_code %}">Buka</a>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="p-4 text-center fx-muted small">Belum ada pekerjaan aktif saat ini.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="fx-panel">
+                    <div class="fx-panel-head">
+                        <h2>Katalog Tarif Aktif</h2>
+                        <a href="{% url 'technician_pricing_list' %}" class="small fw-semibold text-decoration-none">Kelola</a>
+                    </div>
+                    <ul class="fx-list-clean">
+                        {% for ts in offered_services|slice:":4" %}
+                        <li class="fx-list-row">
+                            <div>
+                                <strong>{{ ts.service.name }}</strong>
+                                <small>{{ ts.get_pricing_type_display }}</small>
+                            </div>
+                            <strong class="small" style="color: var(--fx-teal-deep);">{{ ts.price_summary }}</strong>
+                        </li>
+                        {% empty %}
+                        <li class="p-3 text-center fx-muted small">Belum ada tarif layanan diatur.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        {% if recent_reviews %}
+        <article class="fx-panel fx-panel-pad">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Ulasan Pelanggan Terbaru</h2>
+                <a href="{% url 'review_list' %}" class="small fw-semibold text-decoration-none">Semua ulasan</a>
+            </div>
+            <div class="row g-3">
+                {% for review in recent_reviews %}
+                <div class="col-md-6">
+                    <div class="border rounded-3 p-3" style="background: var(--fx-bg);">
+                        <strong class="small d-block mb-1"><i class="bi bi-star-fill me-1" style="color: #B47908;" aria-hidden="true"></i>{{ review.rating }} / 5 &middot; {{ review.customer.username }}</strong>
+                        <p class="small fx-muted mb-0">{{ review.comment|default:"Tanpa komentar tertulis."|truncatewords:20 }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </article>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

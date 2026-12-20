@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Detail Pekerjaan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'job_list' %}">Pekerjaan</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">#{{ booking.public_code|stringformat:'s'|slice:'-8:'|upper }}</span>
+            </nav>
+            <h1>Pekerjaan {{ booking.service.name }}</h1>
+            <p>Jadwal: {{ booking.scheduled_at }}</p>
+        </div>
+        <span class="status-badge" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">Ringkasan Pekerjaan</h2>
+                    <dl class="fx-dl">
+                        <dt>Layanan</dt>
+                        <dd>{{ booking.service.name }}</dd>
+                        <dt>Teknisi</dt>
+                        <dd>{{ booking.technician.display_name }}</dd>
+                        <dt>Pelanggan</dt>
+                        <dd>{{ booking.customer.get_full_name|default:booking.customer.username }}</dd>
+                        <dt>Jadwal</dt>
+                        <dd>{{ booking.scheduled_at }}</dd>
+                    </dl>
+                </article>
+
+                <article class="fx-panel fx-panel-pad">
+                    <h2 class="h5 fw-bold mb-3">Riwayat Aktivitas &amp; Progres</h2>
+                    <ol class="fx-timeline">
+                        {% for update in updates %}
+                        <li class="fx-timeline-item">
+                            <span class="fx-timeline-marker" aria-hidden="true"></span>
+                            <strong class="d-block">{{ update.get_stage_display }}</strong>
+                            <small class="fx-muted d-block mb-1">{{ update.created_at }} &middot; {{ update.technician.display_name }}</small>
+                            <p class="small mb-2">{{ update.description }}</p>
+                            {% if update.photo %}
+                            <a class="btn fx-btn-outline btn-sm" href="{% url 'job_document' booking.public_code update.pk %}">
+                                <i class="bi bi-image" aria-hidden="true"></i> Unduh dokumentasi
+                            </a>
+                            {% endif %}
+                        </li>
+                        {% empty %}
+                        <li class="fx-muted small">Belum ada aktivitas pekerjaan yang dicatat.</li>
+                        {% endfor %}
+                    </ol>
+                </article>
+            </div>
+
+            <aside class="col-lg-4">
+                <div class="fx-panel fx-panel-pad">
+                    <h2 class="h5 fw-bold mb-3">Aksi Pekerjaan</h2>
+                    {% if request.user.is_admin %}
+                        {% if wa_admin_customer_ok %}
+                        <a class="btn fx-btn-whatsapp w-100 mb-2" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=customer" target="_blank" rel="noopener noreferrer">
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat dengan Customer
+                        </a>
+                        {% endif %}
+                        {% if wa_admin_tech_ok %}
+                        <a class="btn fx-btn-whatsapp w-100 mb-3" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=technician" target="_blank" rel="noopener noreferrer">
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat dengan Teknisi
+                        </a>
+                        {% endif %}
+                    {% elif can_whatsapp %}
+                    <a class="btn fx-btn-whatsapp w-100 mb-3" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i> {{ whatsapp_target_label }}
+                    </a>
+                    {% elif whatsapp_missing_phone %}
+                    <p class="small fx-muted mb-3">Nomor WhatsApp belum tersedia.</p>
+                    {% endif %}
+                    {% if request.user.is_technician and booking.status == 'CUSTOMER_APPROVED' or request.user.is_technician and booking.status == 'IN_PROGRESS' %}
+                    <a class="btn fx-btn-primary w-100 mb-3" href="{% url 'job_update' booking.public_code %}">Tambah Update Progres</a>
+                    {% endif %}
+                    {% if request.user.is_technician and booking.status == 'IN_PROGRESS' %}
+                    <form method="post" action="{% url 'job_complete' booking.public_code %}" class="border-top pt-3">
+                        {% csrf_token %}
+                        <label class="form-label small" for="completeNote">Catatan penyelesaian</label>
+                        <input id="completeNote" name="note" class="form-control mb-2" placeholder="Ringkasan hasil pengerjaan">
+                        <button type="submit" class="btn fx-btn-accent w-100">Tandai Selesai</button>
+                    </form>
+                    {% endif %}
+                    {% if request.user.is_customer and booking.status == 'COMPLETED' %}
+                    <form method="post" action="{% url 'job_confirm' booking.public_code %}">
+                        {% csrf_token %}
+                        <label class="form-label small" for="confirmNote">Catatan konfirmasi</label>
+                        <input id="confirmNote" name="note" class="form-control mb-2" placeholder="Catatan opsional">
+                        <button type="submit" class="btn btn-success w-100">Konfirmasi Selesai</button>
+                    </form>
+                    {% endif %}
+                    <div class="border-top pt-3 mt-3">
+                        <a class="btn fx-btn-outline btn-sm w-100" href="{% url 'booking_detail' booking.public_code %}">Kembali ke Detail Pesanan</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

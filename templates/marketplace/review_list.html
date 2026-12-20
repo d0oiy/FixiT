@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Ulasan &amp; Moderasi - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Ulasan</span>
+        </nav>
+        <h1>Ulasan Pelanggan</h1>
+        <p>Daftar penilaian pelanggan untuk layanan yang telah selesai.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container">
+        <form method="get" class="fx-filter-bar">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label" for="reviewQuery">Cari ulasan</label>
+                    <input id="reviewQuery" name="q" class="form-control" placeholder="Komentar atau nama pengguna" value="{{ request.GET.q }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="reviewVis">Visibilitas</label>
+                    <select id="reviewVis" name="hidden" class="form-select">
+                        <option value="">Semua ulasan</option>
+                        <option value="0" {% if request.GET.hidden == '0' %}selected{% endif %}>Tampil publik</option>
+                        <option value="1" {% if request.GET.hidden == '1' %}selected{% endif %}>Disembunyikan</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn fx-btn-primary w-100">Terapkan Filter</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            {% for review in reviews %}
+            <div class="col-md-6">
+                <article class="fx-panel fx-panel-pad h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="small"><i class="bi bi-star-fill me-1" style="color: #B47908;" aria-hidden="true"></i>{{ review.rating }} / 5</strong>
+                        {% if review.is_hidden %}
+                        <span class="fx-badge fx-badge-neutral">Disembunyikan</span>
+                        {% else %}
+                        <span class="fx-badge fx-badge-success">Tampil Publik</span>
+                        {% endif %}
+                    </div>
+                    <p class="mb-2">{{ review.comment|default:'Tanpa komentar tertulis.' }}</p>
+                    <small class="fx-muted">{{ review.customer.username }} &middot; Teknisi: {{ review.technician.display_name }}</small>
+
+                    {% if request.user.is_admin %}
+                    <form method="post" action="{% url 'review_moderate' review.pk %}" class="border-top pt-3 mt-auto">
+                        {% csrf_token %}
+                        <label class="visually-hidden" for="modNote-{{ review.pk }}">Catatan moderasi</label>
+                        <input id="modNote-{{ review.pk }}" name="note" class="form-control mb-2" placeholder="Catatan moderasi" value="{{ review.moderation_note }}">
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="action" value="hide" class="btn btn-outline-danger btn-sm">Sembunyikan</button>
+                            <button type="submit" name="action" value="show" class="btn btn-success btn-sm">Tampilkan</button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                {% include 'components/empty_state.html' with icon='bi bi-star' title='Belum ada ulasan' message='Ulasan pelanggan akan tampil setelah pekerjaan diselesaikan dan dinilai.' %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5" aria-label="Paginasi ulasan">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q }}&hidden={{ request.GET.hidden }}">Sebelumnya</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q }}&hidden={{ request.GET.hidden }}">Berikutnya</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

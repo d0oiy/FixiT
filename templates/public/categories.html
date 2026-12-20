@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Kategori Layanan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'home' %}">Beranda</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Kategori Layanan</span>
+            </nav>
+            <h1>Kategori Layanan</h1>
+            <p>Pilih bidang perbaikan atau perawatan rumah untuk melihat teknisi terverifikasi yang melayani kategori tersebut.</p>
+        </div>
+        <a href="{% url 'service_listing' %}" class="btn fx-btn-outline">Daftar Semua Layanan</a>
+    </div>
+</section>
+
+<section class="fx-page-body">
+    <div class="fx-container">
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-12 col-sm-6 col-lg-4">
+                <a class="fx-service-card text-decoration-none" href="{% url 'technician_listing' %}?category={{ category.id }}">
+                    <div class="fx-service-card-media">
+                        {% include 'components/category_image.html' with category=category %}
+                    </div>
+                    <div class="fx-service-card-body">
+                        <h2 class="h5 fw-bold text-dark mb-2">{{ category.name }}</h2>
+                        <p class="fx-muted small mb-3">{{ category.description|default:"Layanan instalasi, pemeriksaan, dan perbaikan rumah oleh teknisi terdaftar."|truncatewords:18 }}</p>
+                        <div class="fx-service-card-foot">
+                            <span class="small fw-semibold" style="color: var(--fx-teal-text);">Lihat teknisi</span>
+                            <i class="bi bi-arrow-up-right" style="color: var(--fx-teal-text);" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                {% include 'components/empty_state.html' with icon='bi bi-grid' title='Belum ada kategori' message='Belum ada kategori layanan aktif yang dapat ditampilkan.' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

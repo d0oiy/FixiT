@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Ubah Harga {{ item.service.name }} - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'technician_dashboard' %}">Dashboard Teknisi</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'technician_pricing_list' %}">Layanan &amp; Harga</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ item.service.name }}</span>
+        </nav>
+        <h1>Ubah Harga: {{ item.service.name }}</h1>
+        <p>Perubahan harga hanya berlaku untuk pesanan baru dan tidak mengubah pesanan yang sudah tercatat sebelumnya.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 740px;">
+        <div class="fx-panel fx-panel-pad fx-form-card">
+            <form method="post" data-pricing-form>
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3" data-pricing-field="{{ field.name }}">
+                    {% if field.name == 'requires_inspection' or field.name == 'is_active' %}
+                    <label class="d-flex align-items-center gap-2 small fw-semibold">
+                        {{ field }}
+                        <span>{{ field.label }}</span>
+                    </label>
+                    {% else %}
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% endif %}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn fx-btn-primary">Simpan Perubahan</button>
+                    <a href="{% url 'technician_pricing_list' %}" class="btn fx-btn-outline">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.querySelector('[data-pricing-form]');
+    if (!form) return;
+    var typeSelect = form.querySelector('[name="pricing_type"]');
+    if (!typeSelect) return;
+    var toggleFields = function () {
+        var val = typeSelect.value;
+        var customWrap = form.querySelector('[data-pricing-field="custom_price"]');
+        var minWrap = form.querySelector('[data-pricing-field="price_min"]');
+        var maxWrap = form.querySelector('[data-pricing-field="price_max"]');
+        if (customWrap) customWrap.hidden = (val === 'RANGE' || val === 'INSPECTION');
+        if (minWrap) minWrap.hidden = (val !== 'RANGE');
+        if (maxWrap) maxWrap.hidden = (val !== 'RANGE');
+    };
+    toggleFields();
+    typeSelect.addEventListener('change', toggleFields);
+});
+</script>
+{% endblock %}

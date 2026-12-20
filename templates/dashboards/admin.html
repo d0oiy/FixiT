@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard Admin - FixIt{% endblock %}
+{% block body_class %}admin-dashboard{% endblock %}
+{% block extra_css %}<link href="{% static 'css/admin_dashboard.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="fixit-admin-shell">
+    <aside class="fixit-admin-sidebar" id="adminSidebar" aria-label="Navigasi administrator">
+        <a class="fixit-admin-brand" href="{% url 'admin_dashboard' %}">
+            <img src="{% static 'images/logo/fixit-logo.png' %}" alt="" width="34" height="34">
+            <div><strong>FixIt</strong><span>Admin Panel</span></div>
+        </a>
+        <nav class="fixit-admin-menu">
+            <span class="fixit-admin-group-label">Ringkasan</span>
+            <a class="active" href="{% url 'admin_dashboard' %}"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span></a>
+            <a href="{% url 'home' %}"><i class="bi bi-house" aria-hidden="true"></i><span>Situs Publik</span></a>
+
+            <span class="fixit-admin-group-label">Marketplace</span>
+            <a href="{% url 'technician_verification' %}"><i class="bi bi-person-check" aria-hidden="true"></i><span>Verifikasi Teknisi</span></a>
+            <a href="{% url 'booking_list' %}"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Booking</span></a>
+            <a href="{% url 'job_list' %}"><i class="bi bi-tools" aria-hidden="true"></i><span>Pekerjaan</span></a>
+            <a href="/admin/accounts/user/"><i class="bi bi-people" aria-hidden="true"></i><span>Pengguna</span></a>
+            <a href="/admin/accounts/technicianprofile/"><i class="bi bi-person-workspace" aria-hidden="true"></i><span>Teknisi</span></a>
+            <a href="/admin/marketplace/category/"><i class="bi bi-tags" aria-hidden="true"></i><span>Kategori &amp; Layanan</span></a>
+
+            <span class="fixit-admin-group-label">Keuangan &amp; Mutu</span>
+            <a href="{% url 'payment_history' %}"><i class="bi bi-credit-card" aria-hidden="true"></i><span>Pembayaran</span></a>
+            <a href="{% url 'review_list' %}"><i class="bi bi-star" aria-hidden="true"></i><span>Ulasan</span></a>
+            <a href="{% url 'complaint_list' %}"><i class="bi bi-chat-square-text" aria-hidden="true"></i><span>Pengaduan</span></a>
+
+            <span class="fixit-admin-group-label">Sistem</span>
+            <a href="/admin/"><i class="bi bi-gear" aria-hidden="true"></i><span>Django Admin</span></a>
+        </nav>
+        <div class="fixit-admin-sidebar-bottom">
+            <a href="/admin/accounts/user/{{ request.user.pk }}/change/"><i class="bi bi-sliders" aria-hidden="true"></i><span>Pengaturan Akun</span></a>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Logout</span></button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="fixit-admin-overlay" id="adminOverlay"></div>
+
+    <section class="fixit-admin-workspace">
+        <header class="fixit-admin-topbar">
+            <button class="fixit-admin-toggle" id="adminSidebarToggle" type="button" aria-controls="adminSidebar" aria-expanded="true" aria-label="Buka atau tutup navigasi samping">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+            <div class="fixit-admin-breadcrumb">
+                <span>FixIt Admin</span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                <strong>Ringkasan</strong>
+            </div>
+            <form class="fixit-admin-search" action="/admin/" method="get" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <label class="visually-hidden" for="adminSearch">Cari di Django Admin</label>
+                <input id="adminSearch" name="q" type="search" placeholder="Cari di Django Admin...">
+            </form>
+            <div class="fixit-admin-actions">
+                <div class="dropdown">
+                    <button class="fixit-admin-icon-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Item perlu ditindaklanjuti" id="notificationMenu">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        {% if pending_technicians or pending_payment_count or complaint_count %}
+                        <span class="fixit-admin-notification-dot" aria-hidden="true"></span>
+                        {% endif %}
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end fixit-admin-dropdown">
+                        <h2>Perlu Ditindaklanjuti</h2>
+                        <a class="dropdown-item" href="{% url 'technician_verification' %}?status=PENDING"><span>Verifikasi teknisi</span><strong>{{ pending_technicians|length }}</strong></a>
+                        <a class="dropdown-item" href="{% url 'payment_history' %}?status=PROOF_SUBMITTED"><span>Pembayaran diperiksa</span><strong>{{ pending_payment_count }}</strong></a>
+                        <a class="dropdown-item" href="{% url 'complaint_list' %}"><span>Pengaduan terbuka</span><strong>{{ complaint_count }}</strong></a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="fixit-admin-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="profileMenu">
+                        <span class="fixit-admin-avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.username|first|upper }}</span>
+                        <span class="fixit-admin-profile-name">
+                            <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                            <small>Administrator</small>
+                        </span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end fixit-admin-dropdown fixit-admin-profile-dropdown">
+                        <a class="dropdown-item" href="/admin/accounts/user/{{ request.user.pk }}/change/"><i class="bi bi-person" aria-hidden="true"></i> Profil Akun</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Logout</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="fixit-admin-content">
+            <div class="fixit-admin-heading">
+                <div>
+                    <span class="fx-kicker">Panel Operasional</span>
+                    <h1>Ringkasan Marketplace</h1>
+                    <p>Pantau kondisi operasional FixIt, verifikasi teknisi dan bukti transfer, serta tindak lanjuti pengaduan pelanggan.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn fx-btn-outline" href="{% url 'technician_verification' %}?status=PENDING">Verifikasi Teknisi</a>
+                    <a class="btn fx-btn-primary" href="{% url 'booking_list' %}">Semua Booking</a>
+                </div>
+            </div>
+
+            <section class="fixit-admin-stats" aria-label="Statistik operasional nyata">
+                <article>
+                    <span>Total Pelanggan</span>
+                    <strong>{{ customer_count }}</strong>
+                    <small>Akun peran pelanggan</small>
+                </article>
+                <article>
+                    <span>Total Teknisi</span>
+                    <strong>{{ technician_count }}</strong>
+                    <small>{{ verified_technician_count }} terverifikasi publik</small>
+                </article>
+                <article>
+                    <span>Total Booking</span>
+                    <strong>{{ booking_count }}</strong>
+                    <small>{{ pending_booking_count }} menunggu &middot; {{ active_job_count }} aktif</small>
+                </article>
+                <article>
+                    <span>Pembayaran Terverifikasi</span>
+                    <strong>{{ payment_count }}</strong>
+                    <small>{{ pending_payment_count }} menunggu pemeriksaan</small>
+                </article>
+                <article>
+                    <span>Volume Pembayaran</span>
+                    <strong>Rp {{ payment_total|floatformat:0 }}</strong>
+                    <small>Total status terverifikasi</small>
+                </article>
+                <article>
+                    <span>Total Komisi FixIt</span>
+                    <strong>Rp {{ commission_total|floatformat:0 }}</strong>
+                    <small>Akumulasi dari pembayaran lunas</small>
+                </article>
+            </section>
+
+            <section class="fixit-admin-grid-main">
+                <article class="fixit-admin-panel">
+                    <div class="fixit-admin-panel-heading">
+                        <h2>Booking Terbaru</h2>
+                        <a href="{% url 'booking_list' %}">Lihat semua</a>
+                    </div>
+                    <div class="fixit-admin-table-wrap">
+                        <table class="fixit-admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Layanan</th>
+                                    <th>Pelanggan</th>
+                                    <th>Teknisi</th>
+                                    <th>Tanggal</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td><strong>#{{ booking.public_code|stringformat:'s'|slice:'-8:'|upper }}</strong></td>
+                                    <td>{{ booking.service.name }}</td>
+                                    <td>{{ booking.customer.get_full_name|default:booking.customer.username }}</td>
+                                    <td>{{ booking.technician.display_name }}</td>
+                                    <td>{{ booking.created_at|date:"d M Y" }}</td>
+                                    <td><span class="status-badge" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            <a class="fixit-admin-table-action" href="{% url 'booking_detail' booking.public_code %}" aria-label="Lihat booking {{ booking.public_code }}">Detail</a>
+                                            {% if booking.wa_customer_allowed %}
+                                            <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=customer" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Customer</a>
+                                            {% endif %}
+                                            {% if booking.wa_tech_allowed %}
+                                            <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=technician" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Teknisi</a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="7" class="fixit-admin-empty">Belum ada booking yang tercatat.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <aside class="fixit-admin-panel">
+                    <div class="fixit-admin-panel-heading">
+                        <h2>Perlu Ditindaklanjuti</h2>
+                    </div>
+                    <div class="fixit-admin-attention-list">
+                        <a href="{% url 'technician_verification' %}?status=PENDING">
+                            <div>
+                                <strong>Verifikasi Teknisi</strong>
+                                <span>{{ pending_technicians|length }} menunggu pemeriksaan</span>
+                            </div>
+                            <b>Tinjau</b>
+                        </a>
+                        <a href="{% url 'payment_history' %}?status=PROOF_SUBMITTED">
+                            <div>
+                                <strong>Verifikasi Pembayaran</strong>
+                                <span>{{ pending_payment_count }} bukti menunggu keputusan</span>
+                            </div>
+                            <b>Periksa</b>
+                        </a>
+                        <a href="{% url 'complaint_list' %}">
+                            <div>
+                                <strong>Pengaduan Terbuka</strong>
+                                <span>{{ complaint_count }} belum diselesaikan</span>
+                            </div>
+                            <b>Kelola</b>
+                        </a>
+                        <a href="{% url 'review_list' %}">
+                            <div>
+                                <strong>Moderasi Ulasan</strong>
+                                <span>{{ review_count }} ulasan terdaftar</span>
+                            </div>
+                            <b>Buka</b>
+                        </a>
+                    </div>
+                </aside>
+            </section>
+
+            <section class="fixit-admin-grid-secondary">
+                <article class="fixit-admin-panel">
+                    <div class="fixit-admin-panel-heading">
+                        <h2>Distribusi Booking per Status</h2>
+                    </div>
+                    <div class="fixit-admin-status-list">
+                        {% for item in booking_statuses %}
+                        <div class="fixit-admin-status-row" data-status-count="{{ item.count }}">
+                            <span>{{ item.status }}</span>
+                            <div class="fixit-admin-status-bar-track" aria-hidden="true">
+                                <div class="fixit-admin-status-bar-fill"></div>
+                            </div>
+                            <strong>{{ item.count }}</strong>
+                        </div>
+                        {% empty %}
+                        <p class="fixit-admin-empty">Belum ada data status booking.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="fixit-admin-panel">
+                    <div class="fixit-admin-panel-heading">
+                        <h2>Keluhan Terbaru</h2>
+                        <a href="{% url 'complaint_list' %}">Semua keluhan</a>
+                    </div>
+                    <div class="fixit-admin-recent-list">
+                        {% for complaint in recent_complaints %}
+                        <a class="fixit-admin-recent-row" href="{% url 'complaint_detail' complaint.pk %}">
+                            <div>
+                                <strong>{{ complaint.subject|truncatechars:48 }}</strong>
+                                <small>{{ complaint.customer.username }}</small>
+                            </div>
+                            <span class="status-badge" data-status="{{ complaint.status }}">{{ complaint.get_status_display }}</span>
+                        </a>
+                        {% empty %}
+                        <p class="fixit-admin-empty">Tidak ada keluhan terbaru.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+            </section>
+
+            <section class="mt-4">
+                <article class="fixit-admin-panel">
+                    <div class="fixit-admin-panel-heading">
+                        <h2>Pemantauan Harga Layanan Teknisi</h2>
+                        <a href="/admin/marketplace/technicianservice/">Kelola di Django Admin</a>
+                    </div>
+                    <div class="fixit-admin-table-wrap">
+                        <table class="fixit-admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Teknisi</th>
+                                    <th>Layanan</th>
+                                    <th>Model Harga</th>
+                                    <th>Tarif / Estimasi</th>
+                                    <th>Garansi</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ts in service_pricing_links %}
+                                <tr>
+                                    <td><strong>{{ ts.technician.display_name }}</strong></td>
+                                    <td>{{ ts.service.name }}</td>
+                                    <td><span class="fx-badge">{{ ts.get_pricing_type_display }}</span></td>
+                                    <td>{{ ts.price_summary }}</td>
+                                    <td>{% if ts.warranty_days > 0 %}{{ ts.warranty_days }} hari{% else %}-{% endif %}</td>
+                                    <td><span class="fx-badge {% if ts.is_active %}fx-badge-success{% else %}fx-badge-neutral{% endif %}">{% if ts.is_active %}Aktif{% else %}Nonaktif{% endif %}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="6" class="fixit-admin-empty">Belum ada data tarif teknisi.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/admin_dashboard.js' %}" defer></script>{% endblock %}

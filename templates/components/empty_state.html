@@ -1,0 +1,8 @@
+<div class="empty-state text-center" role="status">
+    <span class="empty-state-icon" aria-hidden="true"><i class="{{ icon|default:'bi bi-inbox' }}"></i></span>
+    {% if title %}<h3 class="h6 mb-1 fw-bold text-dark">{{ title }}</h3>{% endif %}
+    <p class="mb-0">{{ message }}</p>
+    {% if action_url and action_label %}
+    <a href="{{ action_url }}" class="btn fx-btn-outline btn-sm mt-3">{{ action_label }}</a>
+    {% endif %}
+</div>

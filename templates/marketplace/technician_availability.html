@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Kalender Ketersediaan - FixIt Teknisi{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboards.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="fx-ws-mobile-bar">
+    <strong>Ruang Teknisi</strong>
+    <button type="button" class="btn fx-btn-outline btn-sm" data-ws-toggle aria-expanded="false" aria-label="Buka menu teknisi">
+        <i class="bi bi-list" aria-hidden="true"></i> Menu
+    </button>
+</div>
+
+<div class="fx-ws-shell">
+    {% include 'components/workspace_sidebar_technician.html' with active_tab='availability' %}
+
+    <section class="fx-ws-main" aria-label="Kalender ketersediaan teknisi">
+        <div class="fx-ws-header">
+            <div>
+                <span class="fx-kicker">Jadwal Kerja</span>
+                <h1>Kalender Ketersediaan</h1>
+                <p>Atur hari kerja, jam operasional, jam istirahat, batas pesanan harian, dan tanggal libur atau cuti.</p>
+            </div>
+            <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_dashboard' %}">Kembali ke Ringkasan</a>
+        </div>
+
+        <div class="fx-panel fx-panel-pad mb-4">
+            <h2 class="h5 fw-bold mb-3">Status &amp; Batas Pesanan Harian</h2>
+            <form method="post" class="row g-3 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_daily_limit">
+                <div class="col-md-4">
+                    <label class="form-label" for="maxDailyBookings">Maksimal pesanan per hari</label>
+                    <input id="maxDailyBookings" name="max_daily_bookings" type="number" min="1" max="30" class="form-control" value="{{ profile.max_daily_bookings }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="d-flex align-items-center gap-2 min-height-44 fw-semibold small" style="min-height: 44px;">
+                        <input type="checkbox" name="is_available" {% if profile.is_available %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--fx-teal-deep);">
+                        <span>Sedang menerima pesanan baru</span>
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn fx-btn-primary w-100">Simpan Pengaturan</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">Jam Kerja Mingguan</h2>
+                    <div class="table-responsive mb-4">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Hari</th>
+                                    <th>Status</th>
+                                    <th>Jam Kerja</th>
+                                    <th>Istirahat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for wh in working_hours %}
+                                <tr>
+                                    <td><strong>{{ wh.get_weekday_display }}</strong></td>
+                                    <td>
+                                        <span class="fx-badge {% if wh.is_working %}fx-badge-success{% else %}fx-badge-neutral{% endif %}">
+                                            {% if wh.is_working %}Buka{% else %}Libur{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{% if wh.is_working %}{{ wh.start_time|time:"H:i" }} - {{ wh.end_time|time:"H:i" }}{% else %}-{% endif %}</td>
+                                    <td>{% if wh.break_start and wh.break_end %}{{ wh.break_start|time:"H:i" }} - {{ wh.break_end|time:"H:i" }}{% else %}-{% endif %}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="fx-muted small p-3">Belum ada aturan jam kerja khusus. Pelanggan dapat memesan selama tidak ada jadwal bentrok.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="h6 fw-bold mb-3 border-top pt-3">Atur Hari Kerja</h3>
+                    <form method="post" class="fx-form-card">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="save_hours">
+                        <div class="row g-3">
+                            {% for field in hours_form %}
+                            <div class="col-md-6">
+                                {% if field.name == 'is_working' %}
+                                <label class="d-flex align-items-center gap-2 small fw-semibold mt-2">
+                                    {{ field }}
+                                    <span>Beroperasi pada hari ini</span>
+                                </label>
+                                {% else %}
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% endif %}
+                                {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn fx-btn-primary mt-3">Simpan Jam Kerja</button>
+                    </form>
+                </article>
+            </div>
+
+            <div class="col-lg-5">
+                <article class="fx-panel fx-panel-pad">
+                    <h2 class="h5 fw-bold mb-3">Tanggal Tidak Tersedia / Cuti</h2>
+                    <form method="post" class="fx-form-card mb-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_unavailable_date">
+                        {% for field in date_form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="btn fx-btn-accent w-100">Tandai Tidak Tersedia</button>
+                    </form>
+
+                    <h3 class="h6 fw-bold mb-2 border-top pt-3">Daftar Tanggal Terblokir</h3>
+                    <ul class="fx-list-clean">
+                        {% for ud in unavailable_dates %}
+                        <li class="fx-list-row px-0">
+                            <div>
+                                <strong>{{ ud.date|date:"d M Y" }} &middot; {{ ud.get_reason_type_display }}</strong>
+                                {% if ud.note %}<small>{{ ud.note }}</small>{% endif %}
+                            </div>
+                            <form method="post" action="{% url 'technician_unavailable_date_delete' ud.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                            </form>
+                        </li>
+                        {% empty %}
+                        <li class="fx-muted small py-2">Tidak ada tanggal libur atau cuti mendatang.</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

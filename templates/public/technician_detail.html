@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ technician.display_name }} - Profil Teknisi FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'home' %}">Beranda</a>
+                <span aria-hidden="true">/</span>
+                <a href="{% url 'technician_listing' %}">Temukan Teknisi</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ technician.display_name }}</span>
+            </nav>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="fx-badge fx-badge-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Terverifikasi</span>
+                {% if technician.is_available %}
+                <span class="fx-badge">Tersedia</span>
+                {% else %}
+                <span class="fx-badge fx-badge-neutral">Tidak Tersedia</span>
+                {% endif %}
+            </div>
+            <h1>{{ technician.display_name }}</h1>
+            <p>{{ technician.city|default:"Lokasi belum diisi" }} &middot; {{ technician.experience_years }} tahun pengalaman &middot; {{ review_count }} ulasan</p>
+        </div>
+        <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_compare' %}?ids={{ technician.pk }}">Bandingkan Teknisi</a>
+    </div>
+</section>
+
+<section class="fx-page-body">
+    <div class="fx-container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">Tentang Teknisi</h2>
+                    <p class="fx-muted mb-0">{{ technician.bio|default:"Profil profesional belum dilengkapi oleh teknisi." }}</p>
+                </article>
+
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">Katalog Layanan, Tarif &amp; Garansi</h2>
+                    <div class="d-flex flex-column gap-3">
+                        {% for link in services %}
+                        <div class="border rounded-3 p-3" style="background: var(--fx-bg);">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <a href="{% url 'service_detail' link.service.slug %}" class="fw-bold text-dark text-decoration-none">{{ link.service.name }}</a>
+                                    <small class="d-block fx-muted">{{ link.service.category.name }} &middot; Estimasi {{ link.estimated_duration_minutes }} menit</small>
+                                </div>
+                                <div class="text-md-end">
+                                    <span class="fx-badge">{{ link.get_pricing_type_display }}</span>
+                                    <strong class="d-block mt-1" style="color: var(--fx-teal-deep);">{{ link.price_summary }}</strong>
+                                </div>
+                            </div>
+                            {% if link.scope_summary %}<p class="small mb-1"><strong>Cakupan:</strong> {{ link.scope_summary }}</p>{% endif %}
+                            {% if link.description %}<p class="small fx-muted mb-1">{{ link.description }}</p>{% endif %}
+                            {% if link.additional_fee_note %}<p class="small fx-muted mb-1"><strong>Biaya tambahan:</strong> {{ link.additional_fee_note }}</p>{% endif %}
+                            {% if link.warranty_days > 0 %}
+                            <p class="small mb-0" style="color: var(--fx-success-fg);">
+                                <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+                                <strong>Garansi {{ link.warranty_days }} hari</strong>{% if link.warranty_terms %}: {{ link.warranty_terms }}{% endif %}
+                            </p>
+                            {% else %}
+                            <p class="small fx-muted mb-0">Tanpa garansi layanan.</p>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <p class="fx-muted small mb-0">Belum ada layanan aktif yang dipilih teknisi ini.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">Jadwal Kerja &amp; Ketersediaan</h2>
+                    {% if working_hours %}
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Hari</th>
+                                    <th>Status</th>
+                                    <th>Jam Operasional</th>
+                                    <th>Istirahat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for wh in working_hours %}
+                                <tr>
+                                    <td><strong>{{ wh.get_weekday_display }}</strong></td>
+                                    <td>{% if wh.is_working %}Buka{% else %}Libur{% endif %}</td>
+                                    <td>{% if wh.is_working %}{{ wh.start_time|time:"H:i" }} - {{ wh.end_time|time:"H:i" }}{% else %}-{% endif %}</td>
+                                    <td>{% if wh.break_start and wh.break_end %}{{ wh.break_start|time:"H:i" }} - {{ wh.break_end|time:"H:i" }}{% else %}-{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="small fx-muted mb-2">Teknisi menerima jadwal sesuai ketersediaan slot yang belum terpesan.</p>
+                    {% endif %}
+                    {% if unavailable_dates %}
+                    <p class="small fx-muted mb-0">
+                        <strong>Tanggal tidak tersedia:</strong>
+                        {% for ud in unavailable_dates %}{{ ud.date|date:"d M Y" }} ({{ ud.get_reason_type_display }}){% if not forloop.last %}, {% endif %}{% endfor %}
+                    </p>
+                    {% endif %}
+                </article>
+
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">Portofolio Pekerjaan</h2>
+                    <div class="row g-3">
+                        {% for portfolio in portfolios %}
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 h-100 d-flex flex-column bg-white">
+                                <h3 class="h6 fw-bold mb-1">{{ portfolio.title }}</h3>
+                                <p class="small fx-muted mb-2">{{ portfolio.description|default:"Tidak ada deskripsi tambahan."|truncatewords:22 }}</p>
+                                <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
+                                    {% if portfolio.completed_at %}<small class="fx-muted">{{ portfolio.completed_at }}</small>{% else %}<span></span>{% endif %}
+                                    {% if portfolio.photo %}<a class="btn fx-btn-outline btn-sm" href="{% url 'technician_portfolio_document' portfolio.pk %}">Unduh Foto</a>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <p class="fx-muted small mb-0">Belum ada portofolio yang ditambahkan teknisi ini.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="fx-panel fx-panel-pad">
+                    <h2 class="h5 fw-bold mb-3">Ulasan Pelanggan ({{ review_count }})</h2>
+                    {% for review in reviews %}
+                    <div class="border-bottom py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="small">{{ review.customer.get_full_name|default:review.customer.username }}</strong>
+                            <span class="small fw-bold"><i class="bi bi-star-fill me-1" style="color: #B47908;" aria-hidden="true"></i>{{ review.rating }} / 5</span>
+                        </div>
+                        <p class="mb-0 small fx-muted">{{ review.comment|default:"Pelanggan memberikan rating tanpa komentar." }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="fx-muted small mb-0">Belum ada ulasan publik untuk teknisi ini.</p>
+                    {% endfor %}
+                </article>
+            </div>
+
+            <aside class="col-lg-4">
+                <div class="fx-panel fx-panel-pad" style="position: sticky; top: calc(var(--fx-nav-height) + 1.25rem);">
+                    <div class="rounded-3 overflow-hidden border mb-4" style="aspect-ratio: 4 / 3; background: var(--fx-sage-soft);">
+                        {% if technician.user.avatar %}
+                        <img src="{{ technician.user.avatar.url }}" alt="Foto {{ technician.display_name }}" width="400" height="300" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                        <div class="fx-monogram fx-monogram-lg" aria-hidden="true">{{ technician.display_name|first|upper }}</div>
+                        {% endif %}
+                    </div>
+
+                    <dl class="fx-dl mb-4" style="grid-template-columns: 120px minmax(0, 1fr);">
+                        <dt>Area layanan</dt>
+                        <dd>{{ technician.service_area|default:technician.city|default:"Belum diisi" }}</dd>
+                        <dt>Rating</dt>
+                        <dd>{{ technician.rating_average }} / 5 ({{ review_count }} ulasan)</dd>
+                        <dt>Selesai</dt>
+                        <dd>{{ technician.jobs_completed }} pekerjaan</dd>
+                        <dt>Batas harian</dt>
+                        <dd>{{ technician.max_daily_bookings }} pesanan/hari</dd>
+                    </dl>
+
+                    {% if request.user.is_authenticated and request.user.is_customer %}
+                    <a class="btn fx-btn-accent w-100 mb-2" href="{% url 'create_booking_for_technician' technician.pk %}">Pesan Teknisi Ini</a>
+                    <a class="btn fx-btn-outline w-100" href="{% url 'toggle_favorite' technician.pk %}">
+                        <i class="bi {% if is_favorite %}bi-heart-fill{% else %}bi-heart{% endif %}" aria-hidden="true"></i>
+                        {% if is_favorite %}Hapus dari Favorit{% else %}Simpan ke Favorit{% endif %}
+                    </a>
+                    {% elif not request.user.is_authenticated %}
+                    <a class="btn fx-btn-accent w-100" href="{% url 'login' %}">Masuk untuk Memesan</a>
+                    {% endif %}
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Layanan &amp; Harga - FixIt Teknisi{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboards.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="fx-ws-mobile-bar">
+    <strong>Ruang Teknisi</strong>
+    <button type="button" class="btn fx-btn-outline btn-sm" data-ws-toggle aria-expanded="false" aria-label="Buka menu teknisi">
+        <i class="bi bi-list" aria-hidden="true"></i> Menu
+    </button>
+</div>
+
+<div class="fx-ws-shell">
+    {% include 'components/workspace_sidebar_technician.html' with active_tab='pricing' %}
+
+    <section class="fx-ws-main" aria-label="Manajemen layanan dan harga">
+        <div class="fx-ws-header">
+            <div>
+                <span class="fx-kicker">Katalog Teknisi</span>
+                <h1>Layanan &amp; Harga</h1>
+                <p>Atur model harga, cakupan kerja, estimasi durasi, dan ketentuan garansi yang dilihat pelanggan sebelum memesan.</p>
+            </div>
+            <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_dashboard' %}">Kembali ke Ringkasan</a>
+        </div>
+
+        <div class="fx-ws-grid">
+            <article class="fx-panel table-card">
+                <div class="fx-panel-head">
+                    <h2>Daftar Layanan Anda</h2>
+                    <span class="small fx-muted">{{ items|length }} layanan</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Layanan</th>
+                                <th>Model Harga</th>
+                                <th>Tarif / Estimasi</th>
+                                <th>Garansi</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <strong class="d-block">{{ item.service.name }}</strong>
+                                    <small class="fx-muted">{{ item.service.category.name }} &middot; {{ item.estimated_duration_minutes }} mnt</small>
+                                </td>
+                                <td><span class="fx-badge">{{ item.get_pricing_type_display }}</span></td>
+                                <td class="fw-semibold">{{ item.price_summary }}</td>
+                                <td>{% if item.warranty_days > 0 %}{{ item.warranty_days }} hari{% else %}<span class="fx-muted">Tanpa garansi</span>{% endif %}</td>
+                                <td>
+                                    <span class="fx-badge {% if item.is_active %}fx-badge-success{% else %}fx-badge-neutral{% endif %}">
+                                        {% if item.is_active %}Aktif{% else %}Nonaktif{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_pricing_edit' item.pk %}">Ubah</a>
+                                        <form method="post" action="{% url 'technician_pricing_toggle' item.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn fx-btn-plain btn-sm">
+                                                {% if item.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="p-4">
+                                    {% include 'components/empty_state.html' with icon='bi bi-tag' title='Belum ada harga layanan' message='Gunakan formulir di samping untuk menambahkan layanan dan menentukan tarif Anda.' %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <aside class="fx-panel fx-panel-pad fx-form-card">
+                <h2 class="h5 fw-bold mb-1">Tambah / Perbarui Tarif</h2>
+                <p class="small fx-muted mb-3">Pilih layanan aktif lalu tentukan model harga yang sesuai.</p>
+                <form method="post" data-pricing-form>
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3" data-pricing-field="{{ field.name }}">
+                        {% if field.name == 'requires_inspection' or field.name == 'is_active' %}
+                        <label class="d-flex align-items-center gap-2 small fw-semibold">
+                            {{ field }}
+                            <span>{{ field.label }}</span>
+                        </label>
+                        {% else %}
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn fx-btn-primary w-100 mt-2">Simpan Harga Layanan</button>
+                </form>
+            </aside>
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.querySelector('[data-pricing-form]');
+    if (!form) return;
+    var typeSelect = form.querySelector('[name="pricing_type"]');
+    if (!typeSelect) return;
+    var toggleFields = function () {
+        var val = typeSelect.value;
+        var customWrap = form.querySelector('[data-pricing-field="custom_price"]');
+        var minWrap = form.querySelector('[data-pricing-field="price_min"]');
+        var maxWrap = form.querySelector('[data-pricing-field="price_max"]');
+        if (customWrap) customWrap.hidden = (val === 'RANGE' || val === 'INSPECTION');
+        if (minWrap) minWrap.hidden = (val !== 'RANGE');
+        if (maxWrap) maxWrap.hidden = (val !== 'RANGE');
+    };
+    toggleFields();
+    typeSelect.addEventListener('change', toggleFields);
+});
+</script>
+{% endblock %}

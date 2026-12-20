@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Beri Ulasan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'booking_list' %}">Pesanan</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Beri Ulasan</span>
+        </nav>
+        <h1>Ulasan Pekerjaan</h1>
+        <p>Bagikan pengalaman nyata Anda agar membantu pelanggan lain memilih teknisi yang tepat.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 640px;">
+        <div class="fx-panel fx-panel-pad fx-form-card">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn fx-btn-primary w-100 mt-2">Simpan Ulasan</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

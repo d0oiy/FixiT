@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Detail Pembayaran {{ payment.transaction_code }} - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'payment_history' %}">Riwayat Transaksi</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ payment.transaction_code }}</span>
+            </nav>
+            <h1>Transaksi {{ payment.transaction_code }}</h1>
+            <p>Booking terkait: {{ payment.booking.public_code }}</p>
+        </div>
+        <span class="status-badge" data-status="{{ payment.status }}">{{ payment.get_status_display }}</span>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 780px;">
+        <div class="fx-panel fx-panel-pad">
+            <h2 class="h5 fw-bold mb-4">Rincian Nominal</h2>
+            <dl class="fx-dl" style="grid-template-columns: 200px minmax(0, 1fr);">
+                <dt>Booking</dt>
+                <dd>{{ payment.booking.public_code }}</dd>
+                <dt>Total quotation</dt>
+                <dd>Rp {{ payment.quotation_amount|floatformat:0 }}</dd>
+                <dt>Biaya layanan FixIt</dt>
+                <dd>Rp {{ payment.service_fee_amount|floatformat:0 }}</dd>
+                <dt>Total pembayaran</dt>
+                <dd class="fs-5">Rp {{ payment.amount|floatformat:0 }}</dd>
+                <dt>Komisi ({{ payment.commission_rate }}%)</dt>
+                <dd>Rp {{ payment.commission_amount|floatformat:0 }}</dd>
+                <dt>Pendapatan teknisi</dt>
+                <dd>Rp {{ payment.technician_net_amount|floatformat:0 }}</dd>
+                {% if payment.rejection_note %}
+                <dt>Alasan penolakan</dt>
+                <dd class="text-danger">{{ payment.rejection_note }}</dd>
+                {% endif %}
+            </dl>
+
+            <div class="d-flex flex-wrap gap-2 border-top pt-4 mt-4">
+                {% if payment.proof %}
+                <a class="btn fx-btn-outline" href="{% url 'payment_proof' payment.pk %}">
+                    <i class="bi bi-file-earmark-image" aria-hidden="true"></i> Unduh Bukti Transfer
+                </a>
+                {% endif %}
+                {% if request.user.is_admin and payment.status == 'PROOF_SUBMITTED' %}
+                <a class="btn fx-btn-primary" href="{% url 'payment_verify' payment.pk %}">Verifikasi / Tolak</a>
+                {% endif %}
+                {% if request.user.is_customer and payment.status == 'REJECTED' %}
+                <a class="btn fx-btn-accent" href="{% url 'payment_create' payment.booking.public_code %}">Unggah Ulang Bukti</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

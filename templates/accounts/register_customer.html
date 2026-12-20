@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Pelanggan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 720px;">
+        <div class="fx-panel fx-panel-pad fx-form-card">
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'register' %}">Pilih Jenis Akun</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Pelanggan</span>
+            </nav>
+            <h1 class="fx-serif h2 mb-1">Buat akun pelanggan</h1>
+            <p class="fx-muted small mb-4">Lengkapi data diri untuk mulai memesan layanan rumah di FixIt.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for field in form %}
+                    <div class="{% if field.name == 'whatsapp_consent' %}col-12{% elif field.name == 'username' or field.name == 'email' or field.name == 'phone' or field.name == 'first_name' or field.name == 'last_name' %}col-md-6{% else %}col-12{% endif %}">
+                        {% if field.name == 'whatsapp_consent' %}
+                        <label class="d-flex align-items-start gap-2 small fw-semibold mt-1">
+                            {{ field }}
+                            <span>{{ field.label }}</span>
+                        </label>
+                        {% else %}
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="btn fx-btn-accent w-100 mt-4" type="submit">Daftar sebagai Pelanggan</button>
+            </form>
+
+            <p class="mt-4 mb-0 text-center small fx-muted">Sudah punya akun? <a href="{% url 'login' %}" class="fw-semibold">Masuk</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

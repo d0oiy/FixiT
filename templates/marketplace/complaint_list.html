@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Keluhan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Keluhan</span>
+        </nav>
+        <h1>Daftar Keluhan</h1>
+        <p>Pantau pengaduan pelanggan, tanggapan teknisi, serta keputusan penyelesaian administrator.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container">
+        <form method="get" class="fx-filter-bar">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label" for="complaintQuery">Cari keluhan</label>
+                    <input id="complaintQuery" name="q" class="form-control" placeholder="Subjek atau isi keluhan" value="{{ request.GET.q }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="complaintStatus">Status</label>
+                    <select id="complaintStatus" name="status" class="form-select">
+                        <option value="">Semua status</option>
+                        <option value="OPEN" {% if request.GET.status == 'OPEN' %}selected{% endif %}>Terbuka</option>
+                        <option value="UNDER_REVIEW" {% if request.GET.status == 'UNDER_REVIEW' %}selected{% endif %}>Ditinjau</option>
+                        <option value="RESOLVED" {% if request.GET.status == 'RESOLVED' %}selected{% endif %}>Selesai</option>
+                        <option value="REJECTED" {% if request.GET.status == 'REJECTED' %}selected{% endif %}>Ditolak</option>
+                        <option value="CLOSED" {% if request.GET.status == 'CLOSED' %}selected{% endif %}>Ditutup</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn fx-btn-primary w-100">Terapkan Filter</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="fx-panel table-card">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Subjek</th>
+                            <th>Pelanggan</th>
+                            <th>Teknisi</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                        <tr>
+                            <td><strong>{{ complaint.subject }}</strong></td>
+                            <td>{{ complaint.customer.username }}</td>
+                            <td>{{ complaint.booking.technician.display_name }}</td>
+                            <td><span class="status-badge" data-status="{{ complaint.status }}">{{ complaint.get_status_display }}</span></td>
+                            <td><a class="btn fx-btn-outline btn-sm" href="{% url 'complaint_detail' complaint.pk %}">Detail</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="p-4">
+                                {% include 'components/empty_state.html' with icon='bi bi-chat-square-text' title='Tidak ada keluhan' message='Belum ada pengaduan yang tercatat pada filter ini.' %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5" aria-label="Paginasi keluhan">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q }}&status={{ request.GET.status }}">Sebelumnya</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q }}&status={{ request.GET.status }}">Berikutnya</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

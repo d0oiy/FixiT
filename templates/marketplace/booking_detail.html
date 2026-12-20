@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+{% block title %}Pesanan {{ booking.short_code }} - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <a href="{% url 'booking_list' %}">Pesanan</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ booking.short_code }}</span>
+            </nav>
+            <h1>{{ booking.service.name }}</h1>
+            <p>Kode pesanan: <strong>{{ booking.short_code }}</strong> ({{ booking.public_code }})</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="status-badge" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span>
+            {% if not request.user.is_admin and can_whatsapp %}
+            <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> {{ whatsapp_target_label }}
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="fx-page-body">
+    <div class="fx-container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                {% if reschedule_can_respond %}
+                <div class="alert alert-warning mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" role="alert">
+                    <div>
+                        <strong class="d-block">Usulan Perubahan Jadwal Menunggu Konfirmasi</strong>
+                        <span class="small">Jadwal baru diusulkan menjadi <strong>{{ booking.proposed_scheduled_at|date:"d M Y, H:i" }}</strong>{% if booking.reschedule_note %} ({{ booking.reschedule_note }}){% endif %}.</span>
+                    </div>
+                    <form method="post" action="{% url 'reschedule_respond' booking.public_code %}" class="d-flex gap-2 flex-shrink-0">
+                        {% csrf_token %}
+                        <button type="submit" name="decision" value="accept" class="btn btn-success btn-sm">Setujui Jadwal</button>
+                        <button type="submit" name="decision" value="reject" class="btn btn-outline-danger btn-sm">Tolak</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                {% if booking.status == 'CANCELLED' %}
+                <div class="alert alert-danger mb-4" role="status">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                    <div>
+                        <strong>Pesanan Dibatalkan</strong>
+                        {% if booking.cancelled_at %}<span class="d-block small">Waktu: {{ booking.cancelled_at|date:"d M Y, H:i" }}{% if booking.cancelled_by %} oleh {{ booking.cancelled_by.username }}{% endif %}</span>{% endif %}
+                        {% if booking.cancellation_reason %}<span class="d-block small">Alasan: {{ booking.cancellation_reason }}</span>{% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Booking Timeline -->
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">Linimasa Pesanan</h2>
+                    <div class="row g-2">
+                        {% for stage in timeline_stages %}
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded-3 p-2 h-100" style="background: {% if stage.done %}var(--fx-success-bg){% else %}var(--fx-bg){% endif %}; border-color: {% if stage.done %}var(--fx-success-bd){% else %}var(--fx-border){% endif %} !important;">
+                                <div class="d-flex align-items-center gap-1 mb-1">
+                                    <i class="bi {% if stage.done %}bi-check-circle-fill{% else %}bi-circle{% endif %}" style="color: {% if stage.done %}var(--fx-success-fg){% else %}var(--fx-muted){% endif %};" aria-hidden="true"></i>
+                                    <strong class="small">{{ stage.label }}</strong>
+                                </div>
+                                {% if stage.detail %}<small class="fx-muted d-block" style="font-size: 0.72rem;">{{ stage.detail }}</small>{% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <!-- Hubungi Pihak Terkait -->
+                {% if is_booking_customer or is_booking_technician or request.user.is_admin %}
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        {% if is_booking_customer %}Hubungi Teknisi{% elif is_booking_technician %}Hubungi Customer{% else %}Hubungi Pihak Terkait{% endif %}
+                    </h2>
+                    <div class="row g-3 mb-3">
+                        {% if is_booking_customer or request.user.is_admin %}
+                        <div class="{% if request.user.is_admin %}col-md-6{% else %}col-12{% endif %}">
+                            <div class="border rounded-3 p-3 h-100 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: var(--fx-bg);">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if booking.technician.user.avatar %}
+                                    <img src="{{ booking.technician.user.avatar.url }}" alt="Foto {{ booking.technician.display_name }}" width="48" height="48" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover;">
+                                    {% else %}
+                                    <span class="fx-monogram fx-monogram-md" aria-hidden="true">{{ booking.technician.display_name|first|upper }}</span>
+                                    {% endif %}
+                                    <div>
+                                        <span class="fx-kicker mb-0">Teknisi</span>
+                                        <strong class="d-block">{{ booking.technician.display_name }}</strong>
+                                        <small class="fx-muted">Status: {{ booking.technician.get_verification_status_display }}</small>
+                                    </div>
+                                </div>
+                                {% if is_booking_customer %}
+                                    {% if can_whatsapp %}
+                                    <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-whatsapp" aria-hidden="true"></i> {{ whatsapp_target_label }}
+                                    </a>
+                                    {% elif whatsapp_unavailable_reason %}
+                                    <span class="fx-badge fx-badge-neutral">{{ whatsapp_unavailable_reason }}</span>
+                                    {% endif %}
+                                {% elif request.user.is_admin %}
+                                    {% if wa_admin_tech_ok %}
+                                    <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=technician" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat dengan Teknisi
+                                    </a>
+                                    {% elif wa_admin_tech_missing %}
+                                    <span class="fx-badge fx-badge-neutral">Nomor WhatsApp belum tersedia.</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if is_booking_technician or request.user.is_admin %}
+                        <div class="{% if request.user.is_admin %}col-md-6{% else %}col-12{% endif %}">
+                            <div class="border rounded-3 p-3 h-100 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: var(--fx-bg);">
+                                <div>
+                                    <span class="fx-kicker mb-0">Pelanggan</span>
+                                    <strong class="d-block">{{ booking.customer.get_full_name|default:booking.customer.username }}</strong>
+                                    <small class="d-block fx-muted">{{ booking.service.name }} &middot; {{ booking.scheduled_at|date:"d M Y, H:i" }}</small>
+                                    <small class="d-block fx-muted">{{ booking.address.address_line }}, {{ booking.address.city }}</small>
+                                </div>
+                                {% if is_booking_technician %}
+                                    {% if can_whatsapp %}
+                                    <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-whatsapp" aria-hidden="true"></i> {{ whatsapp_target_label }}
+                                    </a>
+                                    {% elif whatsapp_unavailable_reason %}
+                                    <span class="fx-badge fx-badge-neutral">{{ whatsapp_unavailable_reason }}</span>
+                                    {% endif %}
+                                {% elif request.user.is_admin %}
+                                    {% if wa_admin_customer_ok %}
+                                    <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=customer" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat dengan Customer
+                                    </a>
+                                    {% elif wa_admin_customer_missing %}
+                                    <span class="fx-badge fx-badge-neutral">Nomor WhatsApp belum tersedia.</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if whatsapp_preview_message %}
+                    <p class="small fx-muted mb-2"><strong>Pesan otomatis:</strong> &ldquo;{{ whatsapp_preview_message }}&rdquo;</p>
+                    {% endif %}
+                    <p class="small fx-muted mb-0">
+                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                        Gunakan WhatsApp untuk koordinasi jadwal dan detail pekerjaan. Persetujuan harga dan transaksi tetap dilakukan melalui FixIt.
+                    </p>
+                </article>
+                {% endif %}
+
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-3">Rincian Pesanan &amp; Snapshot Tarif</h2>
+                    <dl class="fx-dl">
+                        <dt>Pelanggan</dt>
+                        <dd>{{ booking.customer.get_full_name|default:booking.customer.username }}</dd>
+                        <dt>Teknisi</dt>
+                        <dd>{{ booking.technician.display_name }}</dd>
+                        <dt>Layanan</dt>
+                        <dd>{{ booking.service.name }}</dd>
+                        <dt>Model Harga</dt>
+                        <dd><span class="fx-badge">{{ booking.get_pricing_type_snapshot_display }}</span> &middot; <strong>{{ booking.price_snapshot_summary }}</strong></dd>
+                        {% if booking.scope_snapshot %}
+                        <dt>Cakupan Kerja</dt>
+                        <dd>{{ booking.scope_snapshot }}</dd>
+                        {% endif %}
+                        {% if booking.additional_fee_snapshot %}
+                        <dt>Biaya Tambahan</dt>
+                        <dd>{{ booking.additional_fee_snapshot }}</dd>
+                        {% endif %}
+                        <dt>Alamat</dt>
+                        <dd>{{ booking.address.address_line }}, {{ booking.address.city }}</dd>
+                        <dt>Jadwal</dt>
+                        <dd>{{ booking.scheduled_at|date:"d M Y, H:i" }} ({{ booking.duration_minutes }} menit)</dd>
+                        <dt>Urgensi</dt>
+                        <dd>{{ booking.get_urgency_display }}</dd>
+                        <dt>Deskripsi</dt>
+                        <dd>{{ booking.description }}</dd>
+                    </dl>
+                    {% if booking.damage_photo %}
+                    <div class="border-top pt-3 mt-4">
+                        <a class="btn fx-btn-outline btn-sm" href="{% url 'booking_document' booking.public_code %}">
+                            <i class="bi bi-paperclip" aria-hidden="true"></i> Unduh foto pendukung
+                        </a>
+                    </div>
+                    {% endif %}
+                </article>
+
+                {% if warranty %}
+                <article class="fx-panel fx-panel-pad mb-4" style="background: var(--fx-cream-soft); border-color: var(--fx-border);">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h2 class="h5 fw-bold mb-0"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Garansi Layanan ({{ warranty.days }} Hari)</h2>
+                        <span class="fx-badge {% if warranty_active %}fx-badge-success{% else %}fx-badge-neutral{% endif %}">
+                            {% if warranty_active %}Garansi Aktif{% else %}Berakhir{% endif %}
+                        </span>
+                    </div>
+                    <p class="small mb-1">Berlaku mulai {{ warranty.starts_at|date:"d M Y" }} sampai <strong>{{ warranty.expires_at|date:"d M Y" }}</strong>.</p>
+                    {% if warranty.terms %}<p class="small fx-muted mb-2">{{ warranty.terms }}</p>{% endif %}
+                    {% if request.user.is_customer and warranty_active %}
+                    <a class="btn fx-btn-outline btn-sm" href="{% url 'complaint_create' booking.public_code %}">Ajukan Klaim Garansi</a>
+                    {% endif %}
+                </article>
+                {% elif booking.warranty_days_snapshot > 0 %}
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h6 fw-bold mb-1">Ketentuan Garansi Saat Pemesanan</h2>
+                    <p class="small fx-muted mb-0">Layanan ini menyertakan garansi {{ booking.warranty_days_snapshot }} hari setelah pekerjaan selesai{% if booking.warranty_terms_snapshot %}: {{ booking.warranty_terms_snapshot }}{% endif %}.</p>
+                </article>
+                {% endif %}
+
+                <article class="fx-panel fx-panel-pad">
+                    <h2 class="h5 fw-bold mb-3">Riwayat Status</h2>
+                    <ol class="fx-timeline">
+                        {% for log in booking.status_logs.all %}
+                        <li class="fx-timeline-item">
+                            <span class="fx-timeline-marker" aria-hidden="true"></span>
+                            <strong class="d-block small">{{ log.status }}</strong>
+                            <small class="fx-muted">{{ log.created_at }} &middot; {{ log.changed_by.username }}{% if log.note %} &middot; {{ log.note }}{% endif %}</small>
+                        </li>
+                        {% empty %}
+                        <li class="fx-muted small">Belum ada riwayat perubahan status.</li>
+                        {% endfor %}
+                    </ol>
+                </article>
+            </div>
+
+            <aside class="col-lg-4">
+                <div class="fx-panel fx-panel-pad" style="position: sticky; top: calc(var(--fx-nav-height) + 1.25rem);">
+                    <h2 class="h5 fw-bold mb-3">Tindakan</h2>
+
+                    {% if request.user.is_admin %}
+                        {% if wa_admin_customer_ok %}
+                        <a class="btn fx-btn-whatsapp w-100 mb-2" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=customer" target="_blank" rel="noopener noreferrer">
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat dengan Customer
+                        </a>
+                        {% endif %}
+                        {% if wa_admin_tech_ok %}
+                        <a class="btn fx-btn-whatsapp w-100 mb-3" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=technician" target="_blank" rel="noopener noreferrer">
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat dengan Teknisi
+                        </a>
+                        {% endif %}
+                    {% elif can_whatsapp %}
+                    <a class="btn fx-btn-whatsapp w-100 mb-3" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i> {{ whatsapp_target_label }}
+                    </a>
+                    {% elif whatsapp_missing_phone %}
+                    <p class="small fx-muted mb-3">Nomor WhatsApp belum tersedia.</p>
+                    {% endif %}
+
+                    {% if request.user.is_technician and booking.technician_id == request.user.technician_profile.id %}
+                    <form method="post" action="{% url 'change_booking_status' booking.public_code %}" class="mb-3">
+                        {% csrf_token %}
+                        <label class="form-label small" for="bookingStatus">Perbarui status pesanan</label>
+                        <select id="bookingStatus" name="status" class="form-select mb-2">
+                            <option value="">Pilih status</option>
+                            {% if booking.status == 'REQUESTED' %}<option value="ACCEPTED">Terima</option><option value="REJECTED">Tolak</option>{% endif %}
+                            {% if booking.status == 'ACCEPTED' or booking.status == 'RESCHEDULED' %}<option value="TECHNICIAN_ON_THE_WAY">Dalam perjalanan</option>{% endif %}
+                            {% if booking.status == 'TECHNICIAN_ON_THE_WAY' %}<option value="ARRIVED">Sudah tiba</option>{% endif %}
+                            {% if booking.status == 'ARRIVED' %}
+                                {% if booking.pricing_type_snapshot == 'FIXED' %}<option value="IN_PROGRESS">Mulai pekerjaan (Harga Tetap)</option>{% endif %}
+                                <option value="INSPECTION">Mulai pemeriksaan</option>
+                            {% endif %}
+                            {% if booking.status == 'CUSTOMER_APPROVED' %}<option value="IN_PROGRESS">Mulai pekerjaan</option>{% endif %}
+                            {% if booking.status == 'IN_PROGRESS' %}<option value="COMPLETED">Selesaikan pekerjaan</option>{% endif %}
+                        </select>
+                        <label class="visually-hidden" for="statusNote">Alasan atau catatan</label>
+                        <input id="statusNote" name="note" class="form-control mb-2" placeholder="Alasan atau catatan">
+                        <button type="submit" class="btn fx-btn-primary w-100">Perbarui Status</button>
+                    </form>
+
+                    {% if booking.status == 'INSPECTION' %}
+                    <a class="btn fx-btn-accent w-100 mb-3" href="{% url 'quotation_create' booking.public_code %}">Buat Quotation</a>
+                    {% endif %}
+                    {% endif %}
+
+                    {% if request.user.is_customer and booking.customer_id == request.user.id %}
+                        {% for quotation in booking.quotations.all %}
+                        <div class="border rounded-3 p-3 mb-3" style="background: var(--fx-bg);">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <strong class="small">Quotation v{{ quotation.version }}</strong>
+                                <span class="status-badge" data-status="{{ quotation.status }}">{{ quotation.get_status_display }}</span>
+                            </div>
+                            <strong class="d-block fs-5 mb-1">Rp {{ quotation.total|floatformat:0 }}</strong>
+                            {% if quotation.expires_at %}<small class="fx-muted d-block mb-2">Berlaku sampai {{ quotation.expires_at }}</small>{% endif %}
+                            {% if quotation.status == 'SUBMITTED' %}
+                            <form method="post" action="{% url 'quotation_decision' booking.public_code quotation.pk %}" class="mt-2">
+                                {% csrf_token %}
+                                <label class="visually-hidden" for="revNote-{{ quotation.pk }}">Catatan atau alasan</label>
+                                <input id="revNote-{{ quotation.pk }}" name="revision_note" class="form-control mb-2" placeholder="Catatan atau alasan">
+                                <div class="d-grid gap-2">
+                                    <button type="submit" name="decision" value="approve" class="btn btn-success btn-sm">Setujui Quotation</button>
+                                    <button type="submit" name="decision" value="revision" class="btn fx-btn-outline btn-sm">Minta Revisi</button>
+                                    <button type="submit" name="decision" value="reject" class="btn btn-outline-danger btn-sm">Tolak</button>
+                                </div>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+
+                        {% if booking.status == 'CUSTOMER_APPROVED' or booking.status == 'ACCEPTED' and booking.pricing_type_snapshot == 'FIXED' %}
+                            {% if not booking.payment or booking.payment.status == 'REJECTED' %}
+                            <a class="btn fx-btn-primary w-100 mb-2" href="{% url 'payment_create' booking.public_code %}">Kirim Bukti Pembayaran</a>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if booking.status == 'COMPLETED' %}
+                        <form method="post" action="{% url 'job_confirm' booking.public_code %}" class="mb-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success w-100">Konfirmasi Pekerjaan Selesai</button>
+                        </form>
+                        {% endif %}
+
+                        {% if booking.status == 'CUSTOMER_CONFIRMED' and not booking.review %}
+                        <a class="btn fx-btn-accent w-100 mb-2" href="{% url 'add_review' booking.public_code %}">Beri Ulasan</a>
+                        {% endif %}
+
+                        {% if booking.status == 'REQUESTED' or booking.status == 'ACCEPTED' or booking.status == 'RESCHEDULED' %}
+                        <form method="post" action="{% url 'change_booking_status' booking.public_code %}" class="border-top pt-3 mt-2" data-confirm="Apakah Anda yakin ingin membatalkan booking ini?">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="CANCELLED">
+                            <label class="form-label small" for="cancelNote">Alasan pembatalan</label>
+                            <input id="cancelNote" name="note" class="form-control mb-2" placeholder="Tuliskan alasan pembatalan" required>
+                            <button type="submit" class="btn btn-outline-danger w-100">Batalkan Booking</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if booking.status == 'REQUESTED' or booking.status == 'ACCEPTED' or booking.status == 'RESCHEDULED' %}
+                        {% if request.user.is_customer and booking.customer_id == request.user.id or request.user.is_technician and booking.technician_id == request.user.technician_profile.id %}
+                        <form method="post" action="{% url 'reschedule_propose' booking.public_code %}" class="border-top pt-3 mt-3">
+                            {% csrf_token %}
+                            <label class="form-label small" for="proposeSchedule">Usulkan Perubahan Jadwal</label>
+                            <input id="proposeSchedule" name="scheduled_at" type="datetime-local" class="form-control mb-2" required>
+                            <input name="note" class="form-control mb-2" placeholder="Alasan perubahan jadwal">
+                            <button type="submit" class="btn fx-btn-outline w-100">Kirim Usulan Jadwal</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+
+                    <div class="border-top pt-3 mt-3 d-grid gap-2">
+                        <a class="btn fx-btn-outline btn-sm" href="{% url 'job_detail' booking.public_code %}">Lihat Progres Pekerjaan</a>
+                        {% if booking.payment %}
+                        <a class="btn fx-btn-outline btn-sm" href="{% url 'payment_detail' booking.payment.pk %}">Detail Pembayaran ({{ booking.payment.get_status_display }})</a>
+                        {% endif %}
+                        {% if request.user.is_customer and booking.customer_id == request.user.id %}
+                        <a class="btn fx-btn-outline btn-sm" href="{% url 'rebook_booking' booking.public_code %}">Pesan Ulang Teknisi Ini</a>
+                        <a class="btn fx-btn-outline btn-sm" href="{% url 'complaint_create' booking.public_code %}">Ajukan Pengaduan</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

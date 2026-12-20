@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Pesanan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Pesanan</span>
+            </nav>
+            <h1>Daftar Pesanan</h1>
+            <p>Pantau seluruh permintaan layanan, status pemeriksaan, quotation, hingga penyelesaian.</p>
+        </div>
+        {% if request.user.is_customer %}
+        <a href="{% url 'create_booking' %}" class="btn fx-btn-accent"><i class="bi bi-plus-lg" aria-hidden="true"></i> Pesan Layanan</a>
+        {% endif %}
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container">
+        <form method="get" class="fx-filter-bar">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label" for="bookingSearch">Cari pesanan</label>
+                    <input id="bookingSearch" name="q" type="search" class="form-control" placeholder="Kode booking, layanan, pelanggan, atau teknisi" value="{{ request.GET.q }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="bookingStatusFilter">Status</label>
+                    <select id="bookingStatusFilter" name="status" class="form-select">
+                        <option value="">Semua status</option>
+                        {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if request.GET.status == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn fx-btn-primary flex-grow-1">Filter</button>
+                    {% if request.GET.q or request.GET.status %}
+                    <a href="{% url 'booking_list' %}" class="btn fx-btn-outline">Reset</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        <div class="fx-panel table-card">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Layanan</th>
+                            <th>Pelanggan</th>
+                            <th>Teknisi</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td><strong>#{{ booking.public_code|stringformat:'s'|slice:'-8:'|upper }}</strong></td>
+                            <td>{{ booking.service.name }}</td>
+                            <td>{{ booking.customer.get_full_name|default:booking.customer.username }}</td>
+                            <td>{{ booking.technician.display_name }}</td>
+                            <td><span class="status-badge" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1 align-items-center">
+                                    <a class="btn fx-btn-outline btn-sm" href="{% url 'booking_detail' booking.public_code %}">Detail</a>
+                                    {% if request.user.is_admin %}
+                                        {% if booking.wa_customer_allowed %}
+                                        <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=customer" target="_blank" rel="noopener noreferrer">
+                                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Customer
+                                        </a>
+                                        {% endif %}
+                                        {% if booking.wa_tech_allowed %}
+                                        <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}?target=technician" target="_blank" rel="noopener noreferrer">
+                                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Teknisi
+                                        </a>
+                                        {% endif %}
+                                    {% elif booking.wa_allowed %}
+                                    <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer">
+                                        <i class="bi bi-whatsapp" aria-hidden="true"></i> {{ booking.wa_label }}
+                                    </a>
+                                    {% elif booking.wa_missing_phone %}
+                                    <small class="fx-muted">Nomor WhatsApp belum tersedia.</small>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="p-4">
+                                {% include 'components/empty_state.html' with icon='bi bi-calendar-check' title='Belum ada pesanan' message='Belum ada pesanan layanan yang tercatat pada akun Anda.' %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4" aria-label="Paginasi pesanan">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q }}&status={{ request.GET.status }}">Sebelumnya</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q }}&status={{ request.GET.status }}">Berikutnya</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

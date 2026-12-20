@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Riwayat Transaksi - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Riwayat Transaksi</span>
+        </nav>
+        <h1>Riwayat Transaksi</h1>
+        <p>Pantau catatan transfer manual, biaya layanan, komisi platform, dan status verifikasi pembayaran.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container">
+        {% if request.user.is_admin %}
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="fx-panel fx-panel-pad">
+                    <span class="small fx-muted fw-semibold d-block mb-1">Total Pembayaran</span>
+                    <strong class="fs-4">Rp {{ totals.total_amount|default:0|floatformat:0 }}</strong>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="fx-panel fx-panel-pad">
+                    <span class="small fx-muted fw-semibold d-block mb-1">Total Komisi</span>
+                    <strong class="fs-4">Rp {{ totals.total_commission|default:0|floatformat:0 }}</strong>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="fx-panel fx-panel-pad">
+                    <span class="small fx-muted fw-semibold d-block mb-1">Estimasi Pendapatan Teknisi</span>
+                    <strong class="fs-4">Rp {{ totals.total_technician_net|default:0|floatformat:0 }}</strong>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="get" class="fx-filter-bar">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label" for="startDate">Dari tanggal</label>
+                    <input id="startDate" name="start" type="date" class="form-control" value="{{ request.GET.start }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="endDate">Sampai tanggal</label>
+                    <input id="endDate" name="end" type="date" class="form-control" value="{{ request.GET.end }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="paymentStatus">Status</label>
+                    <select id="paymentStatus" name="status" class="form-select">
+                        <option value="">Semua status</option>
+                        <option value="PENDING" {% if request.GET.status == 'PENDING' %}selected{% endif %}>Menunggu</option>
+                        <option value="PROOF_SUBMITTED" {% if request.GET.status == 'PROOF_SUBMITTED' %}selected{% endif %}>Bukti dikirim</option>
+                        <option value="VERIFIED" {% if request.GET.status == 'VERIFIED' %}selected{% endif %}>Terverifikasi</option>
+                        <option value="REJECTED" {% if request.GET.status == 'REJECTED' %}selected{% endif %}>Ditolak</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn fx-btn-primary w-100">Terapkan Filter</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="fx-panel table-card">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaksi</th>
+                            <th>Booking</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Waktu</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr>
+                            <td><strong>{{ payment.transaction_code }}</strong></td>
+                            <td>#{{ payment.booking.public_code|stringformat:'s'|slice:'-8:'|upper }}</td>
+                            <td class="fw-semibold">Rp {{ payment.amount|floatformat:0 }}</td>
+                            <td><span class="status-badge" data-status="{{ payment.status }}">{{ payment.get_status_display }}</span></td>
+                            <td>{{ payment.created_at }}</td>
+                            <td><a class="btn fx-btn-outline btn-sm" href="{% url 'payment_detail' payment.pk %}">Detail</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="p-4">
+                                {% include 'components/empty_state.html' with icon='bi bi-credit-card' title='Belum ada transaksi' message='Catatan pembayaran akan tampil setelah pelanggan mengirimkan bukti transfer.' %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

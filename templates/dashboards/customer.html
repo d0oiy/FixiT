@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard Pelanggan - FixIt{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboards.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="fx-ws-mobile-bar">
+    <strong>Ruang Pelanggan</strong>
+    <button type="button" class="btn fx-btn-outline btn-sm" data-ws-toggle aria-expanded="false" aria-label="Buka menu pelanggan">
+        <i class="bi bi-list" aria-hidden="true"></i> Menu
+    </button>
+</div>
+
+<div class="fx-ws-shell">
+    {% include 'components/workspace_sidebar_customer.html' with active_tab='overview' %}
+
+    <section class="fx-ws-main" aria-label="Ringkasan pelanggan">
+        <div class="fx-ws-header">
+            <div>
+                <span class="fx-kicker">Dashboard Pelanggan</span>
+                <h1>Selamat datang, {{ request.user.first_name|default:request.user.username }}</h1>
+                <p>Pantau pesanan aktif, jadwal mendatang, quotation menunggu persetujuan, status pembayaran, dan teknisi favorit Anda.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn fx-btn-outline" href="{% url 'technician_compare' %}">Bandingkan Teknisi</a>
+                <a class="btn fx-btn-outline" href="{% url 'technician_listing' %}">Cari Teknisi</a>
+                <a class="btn fx-btn-accent" href="{% url 'create_booking' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Pesan Layanan</a>
+            </div>
+        </div>
+
+        {% with latest=active_bookings|first %}
+        {% if latest %}
+        <div class="fx-focus-panel">
+            <div>
+                <span class="fx-kicker">Pesanan Aktif Prioritas</span>
+                <h2>{{ latest.service.name }} dengan {{ latest.technician.display_name }}</h2>
+                <p>Status: <strong class="text-white">{{ latest.get_status_display }}</strong> &middot; Tarif: {{ latest.price_snapshot_summary }} &middot; Jadwal: {{ latest.scheduled_at|date:"d M Y, H:i" }}</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                {% if latest.wa_allowed %}
+                <a class="btn fx-btn-whatsapp" href="{% url 'booking_whatsapp_redirect' latest.public_code %}" target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i> Hubungi Teknisi via WhatsApp
+                </a>
+                {% elif latest.wa_missing_phone %}
+                <span class="small text-white-50 align-self-center">Nomor WhatsApp belum tersedia.</span>
+                {% endif %}
+                {% if latest.status == 'QUOTATION_SUBMITTED' %}
+                <a class="btn fx-btn-accent" href="{% url 'booking_detail' latest.public_code %}">Tinjau Quotation</a>
+                {% else %}
+                <a class="btn fx-btn-outline-light" href="{% url 'booking_detail' latest.public_code %}">Buka Detail</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="fx-metrics-bar" aria-label="Ringkasan aktivitas">
+            <div class="fx-metric-cell">
+                <span>Total Pesanan</span>
+                <strong>{{ total_booking_count|default:bookings|length }}</strong>
+                <small>{{ active_bookings|length }} aktif &middot; {{ completed_booking_count|default:0 }} selesai</small>
+            </div>
+            <div class="fx-metric-cell">
+                <span>Quotation Menunggu</span>
+                <strong>{{ pending_quotations|length }}</strong>
+                <small>Perlu keputusan Anda</small>
+            </div>
+            <div class="fx-metric-cell">
+                <span>Teknisi Favorit</span>
+                <strong>{{ favorite_count }}</strong>
+                <small><a href="{% url 'favorite_list' %}" class="text-decoration-none">Kelola favorit</a></small>
+            </div>
+            <div class="fx-metric-cell">
+                <span>Notifikasi Baru</span>
+                <strong>{{ unread_notification_count }}</strong>
+                <small><a href="{% url 'notification_list' %}" class="text-decoration-none">Buka kotak masuk</a></small>
+            </div>
+        </div>
+
+        <div class="fx-ws-grid mb-4">
+            <article class="fx-panel table-card">
+                <div class="fx-panel-head">
+                    <h2>Riwayat &amp; Pesanan Terbaru</h2>
+                    <a href="{% url 'booking_list' %}" class="small fw-semibold text-decoration-none">Lihat semua</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Layanan</th>
+                                <th>Teknisi</th>
+                                <th>Tarif Snapshot</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>
+                                    <strong class="d-block">{{ booking.service.name }}</strong>
+                                    <small class="fx-muted">{{ booking.short_code }} &middot; {{ booking.scheduled_at|date:"d M Y, H:i" }}</small>
+                                </td>
+                                <td>{{ booking.technician.display_name }}</td>
+                                <td class="small fw-semibold">{{ booking.price_snapshot_summary }}</td>
+                                <td><span class="status-badge" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1 align-items-center">
+                                        <a class="btn fx-btn-outline btn-sm" href="{% url 'booking_detail' booking.public_code %}">Detail</a>
+                                        {% if booking.wa_allowed %}
+                                        <a class="btn fx-btn-whatsapp btn-sm" href="{% url 'booking_whatsapp_redirect' booking.public_code %}" target="_blank" rel="noopener noreferrer">
+                                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Hubungi Teknisi via WhatsApp
+                                        </a>
+                                        {% elif booking.wa_missing_phone %}
+                                        <small class="fx-muted">Nomor WhatsApp belum tersedia.</small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="p-4">
+                                    {% include 'components/empty_state.html' with icon='bi bi-calendar-check' title='Belum ada pesanan' message='Mulai dengan memilih kategori layanan atau mencari teknisi terverifikasi.' action_url='/technicians/' action_label='Cari Teknisi' %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <aside class="d-flex flex-column gap-4">
+                <div class="fx-panel">
+                    <div class="fx-panel-head">
+                        <h2>Notifikasi Terbaru</h2>
+                        <a href="{% url 'notification_list' %}" class="small fw-semibold text-decoration-none">Semua</a>
+                    </div>
+                    <ul class="fx-list-clean">
+                        {% for note in notifications %}
+                        <li class="fx-list-row">
+                            <div>
+                                <strong>{{ note.title }}</strong>
+                                <small>{{ note.message|truncatewords:14 }}</small>
+                            </div>
+                            {% if note.link %}
+                            <a href="{{ note.link }}" class="btn fx-btn-outline btn-sm">Buka</a>
+                            {% endif %}
+                        </li>
+                        {% empty %}
+                        <li class="p-4 text-center fx-muted small">Tidak ada notifikasi belum dibaca.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {% if rebook_candidates %}
+                <div class="fx-panel">
+                    <div class="fx-panel-head">
+                        <h2>Pesan Ulang Layanan</h2>
+                    </div>
+                    <ul class="fx-list-clean">
+                        {% for item in rebook_candidates %}
+                        <li class="fx-list-row">
+                            <div>
+                                <strong>{{ item.service.name }}</strong>
+                                <small>{{ item.technician.display_name }}</small>
+                            </div>
+                            <a class="btn fx-btn-outline btn-sm" href="{% url 'rebook_booking' item.public_code %}">Pesan Lagi</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </aside>
+        </div>
+
+        {% if favorites %}
+        <article class="fx-panel fx-panel-pad">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Teknisi Favorit Anda</h2>
+                <a href="{% url 'favorite_list' %}" class="small fw-semibold text-decoration-none">Lihat semua</a>
+            </div>
+            <div class="row g-3">
+                {% for fav in favorites %}
+                <div class="col-md-4">
+                    <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center gap-2" style="background: var(--fx-bg);">
+                        <div>
+                            <strong class="d-block small">{{ fav.technician.display_name }}</strong>
+                            <small class="fx-muted">{{ fav.technician.city|default:"-" }} &middot; Rating {{ fav.technician.rating_average }}</small>
+                        </div>
+                        <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_detail' fav.technician.pk %}">Profil</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </article>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

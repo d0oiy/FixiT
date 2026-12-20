@@ -1,0 +1,1078 @@
+/* ==========================================================================
+   FIXIT LANDING PAGE — EDITORIAL MINIMALISM MEETS HOME CRAFT
+   Rhythm 3: Asymmetric sections, hairline dividers, real DB content only
+   ========================================================================== */
+
+.fx-landing {
+    background-color: var(--fx-white);
+}
+
+/* 1. HERO — Asymmetric Editorial Split */
+.fx-hero {
+    background-color: var(--fx-cream-soft);
+    border-bottom: 1px solid var(--fx-border);
+    padding: clamp(2.25rem, 5vw, 4.25rem) 0 clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.fx-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+}
+
+.fx-hero-title {
+    font-family: var(--fx-font-display);
+    font-weight: 400;
+    font-size: var(--fx-text-display);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--fx-ink);
+    margin: 0 0 1.25rem;
+    max-width: 14ch;
+}
+
+.fx-hero-lead {
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--fx-muted);
+    max-width: 50ch;
+    margin: 0 0 1.75rem;
+}
+
+/* Integrated Hero Search */
+.fx-hero-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 560px;
+    background: var(--fx-white);
+    border: 1px solid var(--fx-border-strong);
+    border-radius: var(--fx-radius-md);
+    padding: 0.4rem 0.4rem 0.4rem 1rem;
+    box-shadow: var(--fx-shadow-sm);
+}
+
+.fx-hero-search:focus-within {
+    border-color: var(--fx-teal-deep);
+    box-shadow: var(--fx-focus-ring);
+}
+
+.fx-hero-search-field {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.fx-hero-search-field i {
+    color: var(--fx-muted);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.fx-hero-search-field input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-family: var(--fx-font-sans);
+    font-size: 0.9375rem;
+    color: var(--fx-ink);
+    min-height: 40px;
+}
+
+.fx-hero-search-field input::placeholder {
+    color: var(--fx-muted);
+}
+
+.fx-hero-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--fx-muted);
+}
+
+.fx-hero-shortcuts a {
+    color: var(--fx-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--fx-sage);
+    text-underline-offset: 4px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.fx-hero-shortcuts a:hover {
+    color: var(--fx-teal-deep);
+    text-decoration-color: var(--fx-teal-deep);
+}
+
+.fx-hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* Dominant Editorial Hero Photograph */
+.fx-hero-visual {
+    position: relative;
+}
+
+.fx-hero-frame {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--fx-radius-lg);
+    overflow: hidden;
+    background: var(--fx-sage-soft);
+    border: 1px solid var(--fx-border);
+}
+
+.fx-hero-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.fx-hero-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--fx-border);
+    font-size: 0.8125rem;
+    color: var(--fx-muted);
+}
+
+.fx-hero-caption strong {
+    color: var(--fx-ink);
+    font-weight: 600;
+}
+
+/* 2. CAPABILITY / TRUST STRIP (Hairline typography, no fake metrics, no card boxes) */
+.fx-trust-strip {
+    background-color: var(--fx-white);
+    border-bottom: 1px solid var(--fx-border);
+}
+
+.fx-trust-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.fx-trust-item {
+    padding: 1.5rem 1.5rem 1.5rem 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    border-right: 1px solid var(--fx-border-subtle);
+}
+
+.fx-trust-item:not(:first-child) {
+    padding-left: 1.5rem;
+}
+
+.fx-trust-item:last-child {
+    border-right: 0;
+    padding-right: 0;
+}
+
+.fx-trust-item i {
+    color: var(--fx-teal-deep);
+    font-size: 1.15rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+}
+
+.fx-trust-item strong {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--fx-ink);
+    margin-bottom: 0.2rem;
+}
+
+.fx-trust-item span {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--fx-muted);
+    line-height: 1.45;
+}
+
+/* Shared Section Rhythm */
+.fx-section {
+    padding: var(--fx-section-pad) 0;
+}
+
+.fx-section-tint {
+    background-color: var(--fx-bg);
+    border-top: 1px solid var(--fx-border-subtle);
+    border-bottom: 1px solid var(--fx-border-subtle);
+}
+
+.fx-section-cream {
+    background-color: var(--fx-cream);
+    border-top: 1px solid var(--fx-border);
+    border-bottom: 1px solid var(--fx-border);
+}
+
+.fx-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+.fx-section-head h2 {
+    font-family: var(--fx-font-display);
+    font-weight: 400;
+    font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.fx-section-head p {
+    color: var(--fx-muted);
+    margin: 0.65rem 0 0;
+    max-width: 54ch;
+}
+
+.fx-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    font-size: var(--fx-text-sm);
+    font-weight: 600;
+    color: var(--fx-teal-text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--fx-sage);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.fx-text-link:hover {
+    color: var(--fx-teal-hover);
+    border-bottom-color: var(--fx-teal-hover);
+}
+
+/* 3. SERVICE EXPLORER — Asymmetric Editorial Magazine Grid */
+.fx-editorial-cats {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.fx-cat-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--fx-ink);
+    border-radius: var(--fx-radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--fx-border);
+    background-color: var(--fx-white);
+    grid-column: span 4;
+    transition: border-color var(--fx-dur-base) var(--fx-ease),
+                box-shadow var(--fx-dur-base) var(--fx-ease);
+}
+
+.fx-cat-tile:first-child {
+    grid-column: span 7;
+}
+
+.fx-cat-tile:nth-child(2) {
+    grid-column: span 5;
+}
+
+.fx-cat-tile:nth-child(3),
+.fx-cat-tile:nth-child(4),
+.fx-cat-tile:nth-child(5) {
+    grid-column: span 4;
+}
+
+.fx-cat-tile:nth-child(6) {
+    grid-column: span 12;
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.fx-cat-tile:nth-child(6) .fx-cat-media {
+    flex: 0 0 42%;
+    aspect-ratio: 16 / 10;
+}
+
+.fx-cat-tile:nth-child(6) .fx-cat-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.fx-cat-tile:hover {
+    border-color: var(--fx-teal);
+    box-shadow: var(--fx-shadow-sm);
+    color: var(--fx-ink);
+}
+
+.fx-cat-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--fx-sage-soft);
+}
+
+.fx-cat-tile:first-child .fx-cat-media,
+.fx-cat-tile:nth-child(2) .fx-cat-media {
+    aspect-ratio: 16 / 10;
+}
+
+.fx-cat-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--fx-dur-slow) var(--fx-ease);
+}
+
+.fx-cat-tile:hover .fx-cat-media img {
+    transform: scale(1.04);
+}
+
+.fx-cat-info {
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.fx-cat-info h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--fx-ink);
+}
+
+.fx-cat-info p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--fx-muted);
+    line-height: 1.45;
+}
+
+.fx-cat-arrow {
+    color: var(--fx-teal-deep);
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    transition: transform var(--fx-dur-fast) var(--fx-ease);
+}
+
+.fx-cat-tile:hover .fx-cat-arrow {
+    transform: translate(2px, -2px);
+}
+
+/* 4. HOW FIXIT WORKS — Intro GIF + Connected Editorial Sequence */
+.fx-intro-gif-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(1.75rem, 4vw, 3.25rem);
+    align-items: center;
+    margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.fx-intro-gif-copy p {
+    color: var(--fx-muted);
+    margin: 0.85rem 0 0;
+    line-height: 1.65;
+    max-width: 48ch;
+}
+
+@media (max-width: 991.98px) {
+    .fx-intro-gif-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.fx-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--fx-ink);
+}
+
+.fx-step-item {
+    padding: 1.75rem 1.75rem 0 0;
+    position: relative;
+}
+
+.fx-step-item:not(:first-child) {
+    padding-left: 1.75rem;
+    border-left: 1px solid var(--fx-border);
+}
+
+.fx-step-num {
+    font-family: var(--fx-font-display);
+    font-size: 2.35rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--fx-teal-text);
+    margin-bottom: 1.25rem;
+    display: block;
+}
+
+.fx-step-item h3 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    margin: 0 0 0.55rem;
+    color: var(--fx-ink);
+}
+
+.fx-step-item p {
+    margin: 0;
+    color: var(--fx-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* 5. FEATURED TECHNICIANS — Real DB Data, Editorial Profile Layout */
+.fx-tech-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.fx-tech-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--fx-white);
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-lg);
+    overflow: hidden;
+    transition: border-color var(--fx-dur-base) var(--fx-ease),
+                box-shadow var(--fx-dur-base) var(--fx-ease);
+}
+
+.fx-tech-card:hover {
+    border-color: var(--fx-teal);
+    box-shadow: var(--fx-shadow-sm);
+}
+
+.fx-tech-photo {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--fx-sage-soft);
+    overflow: hidden;
+}
+
+.fx-tech-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fx-tech-verified {
+    position: absolute;
+    left: 0.85rem;
+    bottom: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--fx-white);
+    color: var(--fx-success-fg);
+    border: 1px solid var(--fx-success-bd);
+    border-radius: var(--fx-radius-sm);
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.fx-tech-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.25rem;
+}
+
+.fx-tech-body h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem;
+}
+
+.fx-tech-loc {
+    font-size: 0.84rem;
+    color: var(--fx-muted);
+    margin: 0 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.fx-tech-spec {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 0.22rem 0.55rem;
+    background: var(--fx-bg);
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-xs);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--fx-ink-soft);
+    margin-bottom: 1rem;
+}
+
+.fx-tech-meta {
+    margin-top: auto;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--fx-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    gap: 0.5rem;
+}
+
+.fx-tech-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--fx-ink);
+    font-weight: 700;
+}
+
+.fx-tech-rating i {
+    color: #B47908;
+}
+
+.fx-tech-avail {
+    color: var(--fx-success-fg);
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+/* 6. INTERACTIVE SERVICE EXPERIENCE PREVIEW (Real 6-stage FixIt workflow) */
+.fx-experience-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+}
+
+.fx-stage-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--fx-border);
+}
+
+.fx-stage-btn {
+    width: 100%;
+    text-align: left;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0.75rem;
+    min-height: 58px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--fx-border);
+    color: var(--fx-ink-soft);
+    transition: background-color var(--fx-dur-fast), color var(--fx-dur-fast);
+}
+
+.fx-stage-btn:hover {
+    background-color: var(--fx-sage-tint);
+    color: var(--fx-ink);
+}
+
+.fx-stage-btn[aria-selected="true"] {
+    background-color: var(--fx-white);
+    color: var(--fx-ink);
+    box-shadow: inset 3px 0 0 var(--fx-teal-deep);
+}
+
+.fx-stage-index {
+    font-family: var(--fx-font-display);
+    font-size: 1.15rem;
+    color: var(--fx-muted);
+}
+
+.fx-stage-btn[aria-selected="true"] .fx-stage-index {
+    color: var(--fx-teal-deep);
+}
+
+.fx-stage-btn strong {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.fx-stage-actor {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--fx-muted);
+    background: var(--fx-bg);
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-xs);
+    padding: 0.2rem 0.5rem;
+    white-space: nowrap;
+}
+
+.fx-stage-preview {
+    background: var(--fx-white);
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-lg);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    box-shadow: var(--fx-shadow-sm);
+    position: sticky;
+    top: calc(var(--fx-nav-height) + 1.5rem);
+}
+
+.fx-stage-panel[hidden] {
+    display: none;
+}
+
+.fx-stage-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--fx-border-subtle);
+}
+
+.fx-stage-panel h3 {
+    font-family: var(--fx-font-display);
+    font-weight: 400;
+    font-size: 1.6rem;
+    margin: 0 0 0.75rem;
+}
+
+.fx-stage-panel p {
+    color: var(--fx-muted);
+    margin: 0 0 1.25rem;
+    line-height: 1.65;
+}
+
+.fx-stage-facts {
+    list-style: none;
+    padding: 1rem 1.15rem;
+    margin: 0;
+    background: var(--fx-bg);
+    border: 1px solid var(--fx-border-subtle);
+    border-radius: var(--fx-radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.875rem;
+}
+
+.fx-stage-facts li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    color: var(--fx-ink);
+}
+
+.fx-stage-facts i {
+    color: var(--fx-teal-deep);
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+}
+
+/* 7. WHY FIXIT — Sticky Editorial Split with Hairline List */
+.fx-why-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+}
+
+.fx-why-intro {
+    position: sticky;
+    top: calc(var(--fx-nav-height) + 1.5rem);
+}
+
+.fx-why-intro h2 {
+    font-family: var(--fx-font-display);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+    line-height: 1.1;
+    margin: 0 0 1rem;
+}
+
+.fx-why-intro p {
+    color: var(--fx-muted);
+    margin: 0;
+    line-height: 1.65;
+}
+
+.fx-why-list {
+    border-top: 1px solid var(--fx-border);
+}
+
+.fx-why-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.45rem 0;
+    border-bottom: 1px solid var(--fx-border);
+    align-items: start;
+}
+
+.fx-why-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--fx-radius-sm);
+    background: var(--fx-sage-soft);
+    color: var(--fx-teal-deep);
+    font-size: 1.15rem;
+}
+
+.fx-why-row h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+}
+
+.fx-why-row p {
+    margin: 0;
+    color: var(--fx-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+/* 8. REAL CUSTOMER REVIEWS (Editorial Quote Columns) */
+.fx-reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    border-top: 1px solid var(--fx-border);
+    padding-top: 2rem;
+}
+
+.fx-review-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.fx-review-stars {
+    color: #B47908;
+    font-size: 0.9rem;
+    margin-bottom: 0.85rem;
+    display: inline-flex;
+    gap: 0.15rem;
+}
+
+.fx-review-item blockquote {
+    font-family: var(--fx-font-display);
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--fx-ink);
+    margin: 0 0 1.25rem;
+    flex: 1;
+}
+
+.fx-review-author strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--fx-ink);
+}
+
+.fx-review-author small {
+    color: var(--fx-muted);
+    font-size: 0.8125rem;
+}
+
+/* 9. FAQ ACCORDION (Real implemented FixIt workflows) */
+.fx-faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+}
+
+.fx-faq-list {
+    border-top: 1px solid var(--fx-border-strong);
+}
+
+.fx-faq-item {
+    border-bottom: 1px solid var(--fx-border);
+}
+
+.fx-faq-trigger {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    min-height: 54px;
+    background: transparent;
+    border: 0;
+    color: var(--fx-ink);
+    font-family: var(--fx-font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.fx-faq-trigger:hover {
+    color: var(--fx-teal-deep);
+}
+
+.fx-faq-trigger i {
+    flex-shrink: 0;
+    font-size: 1rem;
+    color: var(--fx-teal-deep);
+    transition: transform var(--fx-dur-fast) var(--fx-ease);
+}
+
+.fx-faq-trigger[aria-expanded="true"] i {
+    transform: rotate(45deg);
+}
+
+.fx-faq-answer {
+    padding: 0 0 1.25rem;
+    color: var(--fx-muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    max-width: 65ch;
+}
+
+.fx-faq-answer[hidden] {
+    display: none;
+}
+
+/* 10. FINAL CTA BAND */
+.fx-final-cta {
+    background-color: var(--fx-surface-dark);
+    color: var(--fx-white);
+    border-radius: var(--fx-radius-xl);
+    padding: clamp(2.5rem, 5vw, 4.25rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) auto;
+    align-items: center;
+    gap: 2rem;
+}
+
+.fx-final-cta .fx-kicker {
+    color: var(--fx-cream);
+}
+
+.fx-final-cta h2 {
+    font-family: var(--fx-font-display);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 3.5vw, 3rem);
+    color: var(--fx-white);
+    line-height: 1.1;
+    margin: 0 0 0.85rem;
+}
+
+.fx-final-cta p {
+    color: #EDE3D5;
+    margin: 0;
+    max-width: 52ch;
+}
+
+.fx-final-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Scroll Reveal (progressive enhancement, respects reduced motion) */
+.fx-reveal {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .js-reveal-ready .fx-reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 480ms var(--fx-ease), transform 480ms var(--fx-ease);
+    }
+
+    .js-reveal-ready .fx-reveal.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Responsive Breakpoints (Content-driven reflow) */
+@media (max-width: 1099.98px) {
+    .fx-hero-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-hero-title {
+        max-width: 18ch;
+    }
+
+    .fx-trust-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fx-trust-item {
+        padding: 1.25rem 1rem 1.25rem 0;
+        border-bottom: 1px solid var(--fx-border-subtle);
+    }
+
+    .fx-trust-item:nth-child(2n) {
+        border-right: 0;
+        padding-left: 1rem;
+    }
+
+    .fx-trust-item:nth-child(2n+1) {
+        padding-left: 0;
+    }
+
+    .fx-editorial-cats .fx-cat-tile,
+    .fx-editorial-cats .fx-cat-tile:first-child,
+    .fx-editorial-cats .fx-cat-tile:nth-child(2),
+    .fx-editorial-cats .fx-cat-tile:nth-child(3),
+    .fx-editorial-cats .fx-cat-tile:nth-child(4),
+    .fx-editorial-cats .fx-cat-tile:nth-child(5),
+    .fx-editorial-cats .fx-cat-tile:nth-child(6) {
+        grid-column: span 6;
+        flex-direction: column;
+    }
+
+    .fx-cat-tile:nth-child(6) .fx-cat-media {
+        flex: none;
+        aspect-ratio: 4 / 3;
+    }
+
+    .fx-steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem 0;
+    }
+
+    .fx-step-item:nth-child(3) {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .fx-tech-grid,
+    .fx-reviews-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fx-experience-grid,
+    .fx-why-grid,
+    .fx-faq-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-stage-preview,
+    .fx-why-intro {
+        position: static;
+    }
+
+    .fx-final-cta {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 679.98px) {
+    .fx-hero-search {
+        grid-template-columns: 1fr;
+        padding: 0.65rem;
+    }
+
+    .fx-hero-search button {
+        width: 100%;
+    }
+
+    .fx-hero-ctas {
+        flex-direction: column;
+    }
+
+    .fx-hero-ctas .btn {
+        width: 100%;
+    }
+
+    .fx-hero-caption {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+
+    .fx-trust-row {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-trust-item,
+    .fx-trust-item:not(:first-child),
+    .fx-trust-item:nth-child(2n) {
+        padding: 1.1rem 0;
+        border-right: 0;
+    }
+
+    .fx-section-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .fx-editorial-cats .fx-cat-tile,
+    .fx-editorial-cats .fx-cat-tile:first-child,
+    .fx-editorial-cats .fx-cat-tile:nth-child(2),
+    .fx-editorial-cats .fx-cat-tile:nth-child(3),
+    .fx-editorial-cats .fx-cat-tile:nth-child(4),
+    .fx-editorial-cats .fx-cat-tile:nth-child(5),
+    .fx-editorial-cats .fx-cat-tile:nth-child(6) {
+        grid-column: span 12;
+    }
+
+    .fx-steps-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .fx-step-item,
+    .fx-step-item:not(:first-child) {
+        padding: 1.35rem 0;
+        border-left: 0;
+        border-bottom: 1px solid var(--fx-border);
+    }
+
+    .fx-tech-grid,
+    .fx-reviews-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-stage-btn {
+        grid-template-columns: 34px minmax(0, 1fr);
+    }
+
+    .fx-stage-actor {
+        display: none;
+    }
+
+    .fx-final-cta-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .fx-final-cta-actions .btn {
+        width: 100%;
+    }
+}

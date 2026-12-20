@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Daftar Layanan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'categories' %}">Kategori</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Daftar Layanan</span>
+        </nav>
+        <h1>Daftar Layanan</h1>
+        <p>Telusuri seluruh layanan aktif beserta estimasi harga mulai sebelum memilih teknisi.</p>
+    </div>
+</section>
+
+<section class="fx-page-body">
+    <div class="fx-container">
+        <form method="get" class="fx-filter-bar d-flex flex-wrap align-items-end gap-3">
+            <div class="flex-grow-1" style="max-width: 320px;">
+                <label class="form-label" for="categoryFilter">Filter kategori</label>
+                <select id="categoryFilter" name="category" class="form-select">
+                    <option value="">Semua kategori</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if request.GET.category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn fx-btn-primary">Terapkan Filter</button>
+            {% if request.GET.category %}
+            <a href="{% url 'service_listing' %}" class="btn fx-btn-outline">Reset</a>
+            {% endif %}
+        </form>
+
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="fx-service-card">
+                    <div class="fx-service-card-media">
+                        {% include 'components/category_image.html' with category=service.category %}
+                    </div>
+                    <div class="fx-service-card-body">
+                        <span class="fx-kicker mb-2">{{ service.category.name }}</span>
+                        <h2 class="h5 fw-bold mb-2">{{ service.name }}</h2>
+                        <p class="fx-muted small mb-3">{{ service.description|default:"Layanan perbaikan dan perawatan profesional untuk rumah Anda."|truncatewords:20 }}</p>
+                        <div class="fx-service-card-foot">
+                            <div>
+                                <small class="d-block fx-muted" style="font-size: 0.72rem;">Mulai dari</small>
+                                <strong>Rp {{ service.starting_price|floatformat:0 }}</strong>
+                            </div>
+                            <a href="{% url 'service_detail' service.slug %}" class="btn fx-btn-outline btn-sm">Lihat Detail</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                {% include 'components/empty_state.html' with icon='bi bi-grid' title='Layanan tidak ditemukan' message='Tidak ada layanan aktif pada kategori yang dipilih.' action_url='/services/' action_label='Tampilkan semua layanan' %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if services.has_other_pages %}
+        <nav class="mt-5" aria-label="Paginasi layanan">
+            <ul class="pagination justify-content-center mb-0">
+                {% if services.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ services.previous_page_number }}&category={{ request.GET.category }}">Sebelumnya</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ services.number }}</span></li>
+                {% if services.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ services.next_page_number }}&category={{ request.GET.category }}">Berikutnya</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

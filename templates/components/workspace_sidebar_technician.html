@@ -1,0 +1,36 @@
+<aside class="fx-ws-sidebar" aria-label="Menu teknisi">
+    <div class="fx-ws-profile">
+        <span class="fx-monogram fx-monogram-sm" aria-hidden="true">{{ request.user.technician_profile.display_name|default:request.user.username|first|upper }}</span>
+        <div>
+            <strong>{{ request.user.technician_profile.display_name|default:request.user.username }}</strong>
+            <small>{% if request.user.technician_profile %}{{ request.user.technician_profile.get_verification_status_display }}{% else %}Teknisi{% endif %}</small>
+        </div>
+    </div>
+
+    <nav class="fx-ws-nav">
+        <div class="fx-ws-nav-group mb-3">
+            <span class="fx-ws-nav-label">Operasional</span>
+            <a class="{% if active_tab == 'overview' %}active{% endif %}" href="{% url 'technician_dashboard' %}"><i class="bi bi-grid" aria-hidden="true"></i><span>Ringkasan</span></a>
+            <a class="{% if active_tab == 'bookings' %}active{% endif %}" href="{% url 'booking_list' %}"><i class="bi bi-inbox" aria-hidden="true"></i><span>Permintaan &amp; Booking</span></a>
+            <a class="{% if active_tab == 'jobs' %}active{% endif %}" href="{% url 'job_list' %}"><i class="bi bi-tools" aria-hidden="true"></i><span>Pekerjaan Aktif</span></a>
+            <a class="{% if active_tab == 'payments' %}active{% endif %}" href="{% url 'payment_history' %}"><i class="bi bi-wallet2" aria-hidden="true"></i><span>Pendapatan &amp; Transaksi</span></a>
+        </div>
+
+        <div class="fx-ws-nav-group mb-3">
+            <span class="fx-ws-nav-label">Profil &amp; Jadwal</span>
+            <a class="{% if active_tab == 'pricing' %}active{% endif %}" href="{% url 'technician_pricing_list' %}"><i class="bi bi-tag" aria-hidden="true"></i><span>Layanan &amp; Harga</span></a>
+            <a class="{% if active_tab == 'availability' %}active{% endif %}" href="{% url 'technician_availability_settings' %}"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Kalender Ketersediaan</span></a>
+            <a class="{% if active_tab == 'profile' %}active{% endif %}" href="{% url 'technician_profile_settings' %}"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Pengaturan Profil</span></a>
+            <a class="{% if active_tab == 'services' %}active{% endif %}" href="{% url 'technician_services' %}"><i class="bi bi-list-check" aria-hidden="true"></i><span>Pilih Layanan</span></a>
+            <a class="{% if active_tab == 'portfolio' %}active{% endif %}" href="{% url 'technician_portfolio_create' %}"><i class="bi bi-images" aria-hidden="true"></i><span>Tambah Portofolio</span></a>
+        </div>
+
+        <div class="fx-ws-nav-group">
+            <span class="fx-ws-nav-label">Umpan Balik</span>
+            <a class="{% if active_tab == 'notifications' %}active{% endif %}" href="{% url 'notification_list' %}"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifikasi</span></a>
+            <a class="{% if active_tab == 'reviews' %}active{% endif %}" href="{% url 'review_list' %}"><i class="bi bi-star" aria-hidden="true"></i><span>Ulasan Pelanggan</span></a>
+            <a class="{% if active_tab == 'complaints' %}active{% endif %}" href="{% url 'complaint_list' %}"><i class="bi bi-chat-square-text" aria-hidden="true"></i><span>Keluhan</span></a>
+        </div>
+    </nav>
+</aside>
+<div class="fx-ws-overlay" data-ws-overlay></div>

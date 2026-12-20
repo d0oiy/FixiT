@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Tentang FixIt - Marketplace Jasa Rumah{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Tentang</span>
+        </nav>
+        <h1>Tentang FixIt</h1>
+        <p>FixIt menghubungkan pemilik rumah dengan teknisi terverifikasi melalui alur pemesanan, quotation, pembayaran, dan dokumentasi kerja yang jelas.</p>
+    </div>
+</section>
+
+<section class="fx-page-body">
+    <div class="fx-container">
+        <div class="row g-5 align-items-center mb-5">
+            <div class="col-lg-6">
+                <figure class="fx-gif-frame mb-0">
+                    <div class="fx-gif-media">
+                        <img src="{% static 'images/animations/fixit-introduction.gif' %}"
+                             alt="Animasi pengenalan platform FixIt untuk pemesanan jasa perbaikan dan perawatan rumah"
+                             width="800" height="450">
+                    </div>
+                    <figcaption class="fx-gif-caption">
+                        <strong>Pengenalan FixIt</strong>
+                        <span>Dari pencarian teknisi hingga konfirmasi selesai</span>
+                    </figcaption>
+                </figure>
+            </div>
+            <div class="col-lg-6">
+                <span class="fx-kicker">Prinsip Platform</span>
+                <h2 class="fx-serif mb-3" style="font-size: clamp(1.65rem, 2.8vw, 2.25rem);">Setiap perbaikan rumah pantas dicatat dengan rapi</h2>
+                <p class="fx-muted mb-3">Mencari tukang atau teknisi rumah seringkali meninggalkan ketidakpastian harga, jadwal, dan bukti pekerjaan. FixIt menata proses tersebut dalam satu ruang yang bisa dipantau oleh pelanggan, teknisi, dan administrator.</p>
+                <p class="fx-muted mb-4">Setiap pesanan memiliki kode unik, riwayat status berurutan, quotation berversi sebelum pengerjaan dimulai, serta alur verifikasi pembayaran manual yang transparan.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn fx-btn-primary" href="{% url 'technician_listing' %}">Temukan Teknisi</a>
+                    <a class="btn fx-btn-outline" href="{% url 'categories' %}">Lihat Kategori Layanan</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-top pt-5">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h3 class="h6 fw-bold mb-2">Untuk Pelanggan</h3>
+                    <p class="fx-muted small mb-0">Bandingkan teknisi terverifikasi berdasarkan kota, layanan, dan ulasan publik. Setujui quotation sebelum pekerjaan berjalan dan pantau setiap pembaruan progres.</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="h6 fw-bold mb-2">Untuk Teknisi</h3>
+                    <p class="fx-muted small mb-0">Kelola permintaan masuk, susun rincian penawaran resmi, unggah portofolio kerja, dan pantau pendapatan dari pembayaran yang telah diverifikasi.</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="h6 fw-bold mb-2">Pengawasan Administrator</h3>
+                    <p class="fx-muted small mb-0">Administrator memeriksa dokumen pendaftaran teknisi di penyimpanan privat, memverifikasi bukti transfer manual, memoderasi ulasan, dan memutuskan pengaduan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

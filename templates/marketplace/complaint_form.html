@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Ajukan Pengaduan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'complaint_list' %}">Keluhan</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Ajukan Pengaduan</span>
+        </nav>
+        <h1>Ajukan Pengaduan</h1>
+        <p>Jelaskan kendala pekerjaan dan lampirkan foto bukti jika tersedia untuk ditinjau administrator.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 720px;">
+        {% if warranty %}
+        <div class="alert {% if warranty_active %}alert-info{% else %}alert-warning{% endif %} mb-4" role="status">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            <span>
+                {% if warranty_active %}
+                    Garansi layanan aktif hingga <strong>{{ warranty.expires_at|date:"d M Y" }}</strong>. Centang opsi klaim garansi jika kendala termasuk dalam cakupan garansi.
+                {% else %}
+                    Masa garansi ({{ warranty.days }} hari) telah berakhir pada {{ warranty.expires_at|date:"d M Y" }}. Anda tetap dapat mengirim pengaduan reguler.
+                {% endif %}
+            </span>
+        </div>
+        {% endif %}
+
+        <div class="fx-panel fx-panel-pad fx-form-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    {% if field.name == 'is_warranty_claim' %}
+                        {% if warranty_active %}
+                        <label class="d-flex align-items-center gap-2 small fw-semibold">
+                            {{ field }}
+                            <span>{{ field.label }}</span>
+                        </label>
+                        {% endif %}
+                    {% else %}
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% endif %}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                {% for field in evidence_form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-danger w-100 mt-2">Kirim Pengaduan</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

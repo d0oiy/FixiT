@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Akun - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 860px;">
+        <div class="text-center mb-5">
+            <span class="fx-kicker">Pendaftaran Baru</span>
+            <h1 class="fx-serif mb-2" style="font-size: clamp(1.85rem, 3vw, 2.5rem);">Pilih jenis akun Anda</h1>
+            <p class="fx-muted mb-0">Setiap peran memiliki dashboard dan alur kerja tersendiri di FixIt.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <article class="fx-panel fx-panel-pad h-100 d-flex flex-column">
+                    <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-house-door"></i></span>
+                    <h2 class="h4 fw-bold mb-2">Pelanggan</h2>
+                    <p class="fx-muted small mb-4">Untuk pemilik atau penghuni rumah yang ingin mencari teknisi terverifikasi, mengirim booking, menyetujui quotation, dan memantau pekerjaan.</p>
+                    <a class="btn fx-btn-accent w-100 mt-auto" href="{% url 'register_customer' %}">Daftar sebagai Pelanggan</a>
+                </article>
+            </div>
+            <div class="col-md-6">
+                <article class="fx-panel fx-panel-pad h-100 d-flex flex-column">
+                    <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-tools"></i></span>
+                    <h2 class="h4 fw-bold mb-2">Teknisi</h2>
+                    <p class="fx-muted small mb-4">Untuk tenaga profesional yang menawarkan jasa perbaikan dan perawatan rumah. Akun baru akan menunggu verifikasi administrator sebelum tampil publik.</p>
+                    <a class="btn fx-btn-primary w-100 mt-auto" href="{% url 'register_technician' %}">Daftar sebagai Teknisi</a>
+                </article>
+            </div>
+        </div>
+
+        <p class="text-center small fx-muted mt-4 mb-0">Sudah memiliki akun? <a href="{% url 'login' %}" class="fw-semibold">Masuk di sini</a></p>
+    </div>
+</section>
+{% endblock %}

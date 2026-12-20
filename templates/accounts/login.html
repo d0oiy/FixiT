@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Masuk - FixIt{% endblock %}
+{% block content %}
+<section class="fx-auth-wrap">
+    <div class="fx-container">
+        <div class="fx-auth-grid">
+            <aside class="fx-auth-aside">
+                <div>
+                    <span class="fx-kicker" style="color: var(--fx-cream);">Akses Akun</span>
+                    <h2>Kelola perbaikan rumah dari satu tempat.</h2>
+                    <p>Masuk untuk melihat status pesanan, menyetujui quotation, memverifikasi pembayaran, atau mengelola pekerjaan Anda sebagai teknisi.</p>
+                </div>
+                <ul class="fx-auth-aside-list">
+                    <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Akses dashboard sesuai peran akun secara otomatis</span></li>
+                    <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Dokumen dan bukti transfer tersimpan di penyimpanan privat</span></li>
+                    <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Riwayat booking, quotation, dan progres tercatat rapi</span></li>
+                </ul>
+            </aside>
+
+            <div class="fx-auth-main fx-form-card">
+                <h1 class="fx-serif h2 mb-1">Masuk ke FixIt</h1>
+                <p class="fx-muted small mb-4">Gunakan username dan kata sandi akun Anda.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn fx-btn-primary w-100 mt-2">Masuk</button>
+                </form>
+
+                <p class="mt-4 mb-0 text-center small fx-muted">Belum memiliki akun? <a href="{% url 'register' %}" class="fw-semibold">Daftar akun baru</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

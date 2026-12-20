@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Pekerjaan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Pekerjaan</span>
+        </nav>
+        <h1>Daftar Pekerjaan</h1>
+        <p>Pekerjaan yang telah disetujui quotation-nya beserta jadwal dan status pelaksanaan.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container">
+        <div class="fx-panel table-card">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Layanan</th>
+                            <th>Status</th>
+                            <th>Jadwal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td><strong>#{{ booking.public_code|stringformat:'s'|slice:'-8:'|upper }}</strong></td>
+                            <td>{{ booking.service.name }}</td>
+                            <td><span class="status-badge" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            <td>{{ booking.scheduled_at }}</td>
+                            <td><a class="btn fx-btn-outline btn-sm" href="{% url 'job_detail' booking.public_code %}">Detail</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="p-4">
+                                {% include 'components/empty_state.html' with icon='bi bi-tools' title='Belum ada pekerjaan aktif' message='Pekerjaan akan tampil di sini setelah quotation disetujui pelanggan.' %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

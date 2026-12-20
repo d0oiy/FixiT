@@ -1,0 +1,130 @@
+/* ==========================================================================
+   FIXIT DESIGN SYSTEM — WARM EDITORIAL TOKENS
+   Primary: #CE7F20 | Background: #EEDFC7 | Secondary: #607938 | Dark: #533416
+   ========================================================================== */
+
+:root {
+    /* Core Brand Palette */
+    --color-primary: #CE7F20;
+    --color-background: #EEDFC7;
+    --color-secondary: #607938;
+    --color-dark: #533416;
+    --color-white: #FFFFFF;
+    --color-surface: #FAF8F4;
+    --color-border: #E6E0D6;
+    --color-muted: #786F64;
+    --color-success: #607938;
+
+    /* Semantic Design Tokens (mapped from core palette with WCAG AA contrast) */
+    --fx-orange: var(--color-primary);
+    --fx-orange-deep: #A86212;        /* WCAG AA 4.75:1 with white text */
+    --fx-orange-hover: #8E520E;
+    --fx-orange-soft: #FBF1E4;
+    --fx-cream: var(--color-background);
+    --fx-cream-soft: #F7EFE2;
+    --fx-olive: var(--color-secondary); /* WCAG AA 4.90:1 with white text */
+    --fx-olive-hover: #4C612B;
+    --fx-olive-soft: #EFF3E8;
+    --fx-olive-tint: #F5F8F0;
+    --fx-brown: var(--color-dark);      /* WCAG AA 10.58:1 on #FAF8F4 */
+    --fx-brown-soft: #664422;
+
+    /* Neutrals & Surfaces */
+    --fx-white: var(--color-white);
+    --fx-bg: var(--color-surface);
+    --fx-surface: var(--color-white);
+    --fx-surface-alt: #F3EFE8;
+    --fx-surface-dark: var(--color-dark);
+    --fx-surface-dark-2: #664422;
+    --fx-ink: var(--color-dark);
+    --fx-ink-soft: #6A533D;
+    --fx-muted: var(--color-muted);
+    --fx-border: var(--color-border);
+    --fx-border-strong: #D2C9BA;
+    --fx-border-subtle: #EFEAE1;
+
+    /* Aliases for backward compatibility */
+    --fx-sage: #D8C5A8;
+    --fx-sage-soft: var(--fx-olive-soft);
+    --fx-sage-tint: var(--fx-olive-tint);
+    --fx-teal: var(--color-secondary);
+    --fx-teal-deep: var(--color-secondary);
+    --fx-teal-text: var(--color-secondary);
+    --fx-teal-hover: var(--fx-olive-hover);
+
+    /* Semantic Status Colors (text-first, high contrast) */
+    --fx-success-bg: #EDF3E5;
+    --fx-success-fg: #3A4D1F;
+    --fx-success-bd: #C5D4AE;
+    --fx-info-bg: #F5EFE6;
+    --fx-info-fg: #533416;
+    --fx-info-bd: #DECDB5;
+    --fx-warning-bg: #FDF3DF;
+    --fx-warning-fg: #7A4B08;
+    --fx-warning-bd: #EAD29E;
+    --fx-danger-bg: #FDEEEC;
+    --fx-danger-fg: #9A2F26;
+    --fx-danger-bd: #EFC6C2;
+    --fx-neutral-bg: #F2EFEA;
+    --fx-neutral-fg: #5B5349;
+    --fx-neutral-bd: #DBD4C9;
+
+    /* Typography — Fraunces (editorial display) + Plus Jakarta Sans (clean product UI) */
+    --fx-font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --fx-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* Type Scale (Fluid) */
+    --fx-text-display: clamp(2.45rem, 4.6vw, 4.1rem);
+    --fx-text-h1: clamp(1.85rem, 3.2vw, 2.75rem);
+    --fx-text-h2: clamp(1.45rem, 2.4vw, 2.1rem);
+    --fx-text-h3: clamp(1.125rem, 1.4vw, 1.3rem);
+    --fx-text-lg: 1.0625rem;
+    --fx-text-base: 0.9375rem;
+    --fx-text-sm: 0.875rem;
+    --fx-text-xs: 0.75rem;
+
+    /* Spacing Scale */
+    --fx-space-1: 0.25rem;
+    --fx-space-2: 0.5rem;
+    --fx-space-3: 0.75rem;
+    --fx-space-4: 1rem;
+    --fx-space-5: 1.25rem;
+    --fx-space-6: 1.5rem;
+    --fx-space-8: 2rem;
+    --fx-space-10: 2.5rem;
+    --fx-space-12: 3rem;
+    --fx-space-16: 4rem;
+    --fx-space-20: 5rem;
+    --fx-section-pad: clamp(3.25rem, 6vw, 5.5rem);
+
+    /* Deliberate Border Radius Hierarchy */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --fx-radius-xs: 4px;
+    --fx-radius-sm: 8px;
+    --fx-radius-md: 10px;
+    --fx-radius-lg: 14px;
+    --fx-radius-xl: 20px;
+
+    /* Elevation — restrained warm shadow */
+    --shadow-soft: 0 4px 18px rgba(83, 52, 22, 0.07);
+    --fx-shadow-xs: 0 1px 2px rgba(83, 52, 22, 0.05);
+    --fx-shadow-sm: var(--shadow-soft);
+    --fx-shadow-md: 0 12px 28px rgba(83, 52, 22, 0.10);
+    --fx-shadow-dropdown: 0 16px 36px rgba(83, 52, 22, 0.15);
+
+    /* Layout & Navigation */
+    --fx-container-max: 1240px;
+    --fx-nav-height: 72px;
+    --fx-sidebar-width: 256px;
+
+    /* Motion */
+    --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --fx-dur-fast: 150ms;
+    --fx-dur-base: 220ms;
+    --fx-dur-slow: 380ms;
+
+    /* Focus Ring (WCAG AA >= 3:1) */
+    --fx-focus-ring: 0 0 0 3px rgba(206, 127, 32, 0.34);
+}

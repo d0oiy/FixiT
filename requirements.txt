@@ -1,0 +1,4 @@
+Django==5.1.15
+mysqlclient==2.3.2
+Pillow==13.0.0
+python-dotenv==1.2.4

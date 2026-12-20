@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="620" viewBox="0 0 800 620" role="img" aria-labelledby="title description">
+  <title id="title">Teknisi layanan rumah FixIt</title>
+  <desc id="description">Ilustrasi teknisi dengan rumah modern dan peralatan perbaikan.</desc>
+  <rect width="800" height="620" rx="36" fill="#071A10"/>
+  <circle cx="665" cy="110" r="88" fill="#00E359" opacity=".12"/>
+  <circle cx="665" cy="110" r="48" fill="#00E359" opacity=".18"/>
+  <rect x="82" y="95" width="636" height="430" rx="28" fill="#FFFFFF"/>
+  <path d="M128 328V192l272-122 272 122v136" fill="#EAFBF1" stroke="#00C853" stroke-width="12" stroke-linejoin="round"/>
+  <rect x="176" y="250" width="448" height="215" rx="18" fill="#F5FAF7"/>
+  <rect x="220" y="304" width="150" height="161" rx="14" fill="#FFFFFF" stroke="#00C853" stroke-width="8"/>
+  <rect x="410" y="286" width="154" height="179" rx="14" fill="#FFFFFF" stroke="#071A10" stroke-width="8"/>
+  <circle cx="487" cy="305" r="58" fill="#071A10"/>
+  <circle cx="487" cy="305" r="40" fill="#D8A486"/>
+  <path d="M447 290c12-58 70-58 82 0-23-18-59-18-82 0" fill="#071A10"/>
+  <path d="M410 350c18-34 50-51 77-51 38 0 67 22 82 62l32 104H385z" fill="#00C853"/>
+  <rect x="545" y="348" width="14" height="124" rx="7" fill="#071A10"/>
+  <path d="M552 342l70-82" fill="none" stroke="#071A10" stroke-width="16" stroke-linecap="round"/>
+  <rect x="616" y="248" width="46" height="34" rx="8" fill="#00E359"/>
+  <rect x="112" y="490" width="576" height="22" rx="11" fill="#071A10" opacity=".08"/>
+</svg>

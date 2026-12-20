@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Tambah Portofolio - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'technician_profile_settings' %}">Profil Profesional</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Tambah Portofolio</span>
+        </nav>
+        <h1>Tambah Portofolio</h1>
+        <p>Dokumentasikan hasil pekerjaan yang telah Anda selesaikan untuk memperkuat kepercayaan pelanggan.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 700px;">
+        <div class="fx-panel fx-panel-pad fx-form-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn fx-btn-primary">Simpan Portofolio</button>
+                    <a href="{% url 'technician_profile_settings' %}" class="btn fx-btn-outline">Kembali</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

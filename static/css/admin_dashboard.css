@@ -1,0 +1,814 @@
+/* ==========================================================================
+   FIXIT ADMIN DASHBOARD
+   Harmonized with FixIt tokens, operational clarity, accessible contrast
+   ========================================================================== */
+
+body.admin-dashboard {
+    background-color: var(--fx-bg);
+    overflow-x: clip;
+}
+
+body.admin-dashboard > .fixit-header,
+body.admin-dashboard > .fixit-footer {
+    display: none;
+}
+
+.admin-dashboard > main {
+    display: block;
+    flex: 1 0 auto;
+}
+
+.fixit-admin-shell {
+    min-height: 100vh;
+    background-color: var(--fx-bg);
+}
+
+.fixit-admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+    width: var(--fx-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--fx-white);
+    border-right: 1px solid var(--fx-border);
+    transition: width var(--fx-dur-base) var(--fx-ease), transform var(--fx-dur-base) var(--fx-ease);
+}
+
+.fixit-admin-brand {
+    height: var(--fx-nav-height);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--fx-border-subtle);
+    text-decoration: none;
+    color: var(--fx-ink);
+}
+
+.fixit-admin-brand img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    border-radius: var(--fx-radius-sm);
+}
+
+.fixit-admin-brand div {
+    display: flex;
+    flex-direction: column;
+}
+
+.fixit-admin-brand strong {
+    color: var(--fx-ink);
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+}
+
+.fixit-admin-brand span {
+    color: var(--fx-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin-top: 0.15rem;
+}
+
+.fixit-admin-menu {
+    flex: 1;
+    padding: 16px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.fixit-admin-group-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fx-muted);
+    padding: 12px 12px 6px;
+}
+
+.fixit-admin-group-label:first-child {
+    padding-top: 2px;
+}
+
+.fixit-admin-menu a,
+.fixit-admin-sidebar-bottom a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--fx-radius-sm);
+    color: var(--fx-ink-soft);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color var(--fx-dur-fast), color var(--fx-dur-fast);
+}
+
+.fixit-admin-menu a i,
+.fixit-admin-sidebar-bottom i {
+    width: 20px;
+    text-align: center;
+    color: var(--fx-muted);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.fixit-admin-menu a:hover,
+.fixit-admin-sidebar-bottom a:hover {
+    background-color: var(--fx-cream-soft);
+    color: var(--fx-brown);
+}
+
+.fixit-admin-menu a:hover i,
+.fixit-admin-sidebar-bottom a:hover i {
+    color: var(--fx-orange-deep);
+}
+
+.fixit-admin-menu a.active {
+    background-color: var(--fx-orange-soft);
+    color: var(--fx-brown);
+    box-shadow: inset 3px 0 0 var(--fx-orange);
+}
+
+.fixit-admin-menu a.active i {
+    color: var(--fx-orange-deep);
+}
+
+.fixit-admin-sidebar-bottom {
+    padding: 12px;
+    border-top: 1px solid var(--fx-border-subtle);
+}
+
+.fixit-admin-sidebar-bottom form {
+    margin: 0;
+}
+
+.fixit-admin-sidebar-bottom button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--fx-radius-sm);
+    background: transparent;
+    color: var(--fx-ink-soft);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.fixit-admin-sidebar-bottom button:hover {
+    background-color: var(--fx-danger-bg);
+    color: var(--fx-danger-fg);
+}
+
+.fixit-admin-workspace {
+    min-height: 100vh;
+    margin-left: var(--fx-sidebar-width);
+    transition: margin-left var(--fx-dur-base) var(--fx-ease);
+}
+
+.fixit-admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    height: var(--fx-nav-height);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 28px;
+    background-color: var(--fx-white);
+    border-bottom: 1px solid var(--fx-border);
+}
+
+.fixit-admin-toggle {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--fx-border-strong);
+    border-radius: var(--fx-radius-sm);
+    background: var(--fx-white);
+    color: var(--fx-ink);
+    font-size: 1.2rem;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.fixit-admin-toggle:hover {
+    background: var(--fx-sage-tint);
+    border-color: var(--fx-teal-deep);
+}
+
+.fixit-admin-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--fx-muted);
+    font-size: 0.84rem;
+    white-space: nowrap;
+}
+
+.fixit-admin-breadcrumb strong {
+    color: var(--fx-ink);
+}
+
+.fixit-admin-search {
+    width: min(300px, 26vw);
+    height: 44px;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--fx-border-strong);
+    border-radius: var(--fx-radius-md);
+    background: var(--fx-bg);
+    padding: 0 0.8rem;
+    color: var(--fx-muted);
+}
+
+.fixit-admin-search:focus-within {
+    border-color: var(--fx-teal-deep);
+    box-shadow: var(--fx-focus-ring);
+    background: var(--fx-white);
+}
+
+.fixit-admin-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 0.875rem;
+    color: var(--fx-ink);
+}
+
+.fixit-admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.fixit-admin-icon-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--fx-border-strong);
+    border-radius: var(--fx-radius-sm);
+    background: var(--fx-white);
+    color: var(--fx-ink);
+    display: inline-grid;
+    place-items: center;
+}
+
+.fixit-admin-icon-btn:hover {
+    background: var(--fx-sage-tint);
+    border-color: var(--fx-teal-deep);
+}
+
+.fixit-admin-icon-btn::after,
+.fixit-admin-profile-btn::after {
+    display: none;
+}
+
+.fixit-admin-notification-dot {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    right: 8px;
+    top: 8px;
+    border: 2px solid var(--fx-white);
+    border-radius: 50%;
+    background: var(--fx-orange-deep);
+}
+
+.fixit-admin-profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: 0;
+    background: transparent;
+    color: var(--fx-ink);
+    padding: 0.2rem 0.35rem;
+    min-height: 44px;
+    border-radius: var(--fx-radius-sm);
+}
+
+.fixit-admin-profile-btn:hover {
+    background: var(--fx-bg);
+}
+
+.fixit-admin-avatar {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--fx-radius-sm);
+    background: var(--fx-teal-deep);
+    color: var(--fx-white);
+    font-weight: 700;
+    font-size: 0.875rem;
+}
+
+.fixit-admin-profile-name {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.fixit-admin-profile-name strong {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.82rem;
+}
+
+.fixit-admin-profile-name small {
+    color: var(--fx-muted);
+    font-size: 0.72rem;
+}
+
+.fixit-admin-dropdown {
+    width: 290px;
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-lg);
+    padding: 0.55rem;
+    box-shadow: var(--fx-shadow-dropdown);
+}
+
+.fixit-admin-dropdown h2 {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.5rem 0.65rem;
+    color: var(--fx-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0;
+}
+
+.fixit-admin-dropdown .dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: var(--fx-radius-sm);
+    font-size: 0.85rem;
+    min-height: 40px;
+    white-space: normal;
+}
+
+.fixit-admin-dropdown .dropdown-item strong {
+    background: var(--fx-sage-soft);
+    color: var(--fx-teal-deep);
+    border-radius: var(--fx-radius-xs);
+    padding: 0.12rem 0.48rem;
+    font-size: 0.78rem;
+}
+
+.fixit-admin-profile-dropdown {
+    width: 220px;
+}
+
+.fixit-admin-profile-dropdown .dropdown-item {
+    justify-content: flex-start;
+    gap: 0.5rem;
+}
+
+.fixit-admin-profile-dropdown form {
+    margin: 0;
+}
+
+.fixit-admin-content {
+    padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.fixit-admin-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--fx-border);
+}
+
+.fixit-admin-heading h1 {
+    font-family: var(--fx-font-display);
+    font-weight: 400;
+    color: var(--fx-ink);
+    font-size: clamp(1.75rem, 2.8vw, 2.3rem);
+    margin: 0 0 0.25rem;
+}
+
+.fixit-admin-heading p {
+    max-width: 720px;
+    color: var(--fx-muted);
+    font-size: var(--fx-text-sm);
+    margin: 0;
+}
+
+/* Ruled KPI Bar (Replaces 6 identical glowing rainbow icon cards) */
+.fixit-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--fx-white);
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-lg);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.fixit-admin-stats article {
+    padding: 1.15rem 1.35rem;
+    border-right: 1px solid var(--fx-border-subtle);
+    border-bottom: 1px solid var(--fx-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.fixit-admin-stats article:nth-child(3n) {
+    border-right: 0;
+}
+
+.fixit-admin-stats article:nth-child(n+4) {
+    border-bottom: 0;
+}
+
+.fixit-admin-stats article span {
+    color: var(--fx-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.fixit-admin-stats article strong {
+    color: var(--fx-ink);
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.fixit-admin-stats article small {
+    color: var(--fx-muted);
+    font-size: 0.74rem;
+}
+
+.fixit-admin-grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(270px, 0.85fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.fixit-admin-grid-secondary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.fixit-admin-panel {
+    background: var(--fx-white);
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-lg);
+    overflow: hidden;
+}
+
+.fixit-admin-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--fx-border-subtle);
+}
+
+.fixit-admin-panel-heading h2 {
+    color: var(--fx-ink);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.fixit-admin-panel-heading a {
+    color: var(--fx-teal-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.fixit-admin-table-wrap {
+    overflow-x: auto;
+}
+
+.fixit-admin-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.fixit-admin-table th {
+    background: var(--fx-bg);
+    color: var(--fx-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--fx-border);
+    white-space: nowrap;
+}
+
+.fixit-admin-table td {
+    color: var(--fx-ink);
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--fx-border-subtle);
+    white-space: nowrap;
+}
+
+.fixit-admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.fixit-admin-table tbody tr:hover td {
+    background: var(--fx-cream-soft);
+}
+
+.fixit-admin-table-action {
+    min-width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.6rem;
+    border-radius: var(--fx-radius-sm);
+    background: var(--fx-sage-tint);
+    border: 1px solid var(--fx-border);
+    color: var(--fx-teal-deep);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.fixit-admin-table-action:hover {
+    background: var(--fx-sage-soft);
+    border-color: var(--fx-teal-deep);
+    color: var(--fx-teal-deep);
+}
+
+.fixit-admin-empty {
+    text-align: center;
+    color: var(--fx-muted);
+    padding: 1.5rem !important;
+    margin: 0;
+}
+
+.fixit-admin-attention-list {
+    padding: 0.5rem;
+}
+
+.fixit-admin-attention-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 0.75rem;
+    border-radius: var(--fx-radius-md);
+    border-bottom: 1px solid var(--fx-border-subtle);
+    color: var(--fx-ink);
+    text-decoration: none;
+    min-height: 56px;
+}
+
+.fixit-admin-attention-list a:last-child {
+    border-bottom: 0;
+}
+
+.fixit-admin-attention-list a:hover {
+    background: var(--fx-bg);
+}
+
+.fixit-admin-attention-list a div {
+    min-width: 0;
+}
+
+.fixit-admin-attention-list a strong {
+    display: block;
+    font-size: 0.875rem;
+}
+
+.fixit-admin-attention-list a span {
+    display: block;
+    color: var(--fx-muted);
+    font-size: 0.78rem;
+}
+
+.fixit-admin-attention-list a b {
+    font-size: 0.8rem;
+    color: var(--fx-teal-text);
+    white-space: nowrap;
+}
+
+.fixit-admin-status-list,
+.fixit-admin-recent-list {
+    padding: 0.5rem 1.25rem;
+}
+
+.fixit-admin-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--fx-border-subtle);
+    padding: 0.7rem 0;
+    font-size: 0.84rem;
+}
+
+.fixit-admin-status-row:last-child {
+    border-bottom: 0;
+}
+
+.fixit-admin-status-bar-track {
+    flex: 1;
+    max-width: 140px;
+    height: 6px;
+    background: var(--fx-bg);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.fixit-admin-status-bar-fill {
+    height: 100%;
+    background: var(--fx-teal-deep);
+    border-radius: 999px;
+}
+
+.fixit-admin-recent-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--fx-border-subtle);
+    text-decoration: none;
+    color: var(--fx-ink);
+}
+
+.fixit-admin-recent-row:last-child {
+    border-bottom: 0;
+}
+
+.fixit-admin-recent-row strong {
+    display: block;
+    font-size: 0.85rem;
+}
+
+.fixit-admin-recent-row small {
+    color: var(--fx-muted);
+    font-size: 0.78rem;
+}
+
+/* Collapsed Desktop Rail */
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-sidebar {
+    width: 72px;
+}
+
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-workspace {
+    margin-left: 72px;
+}
+
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-brand div,
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-group-label,
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-menu span,
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-sidebar-bottom span {
+    display: none;
+}
+
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-brand {
+    justify-content: center;
+    padding: 0;
+}
+
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-menu a,
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-sidebar-bottom a,
+.fixit-admin-shell.sidebar-collapsed .fixit-admin-sidebar-bottom button {
+    justify-content: center;
+    padding-inline: 0;
+}
+
+.fixit-admin-overlay {
+    display: none;
+}
+
+@media (max-width: 1199.98px) {
+    .fixit-admin-grid-main {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .fixit-admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fixit-admin-stats article:nth-child(3n) {
+        border-right: 1px solid var(--fx-border-subtle);
+    }
+
+    .fixit-admin-stats article:nth-child(2n) {
+        border-right: 0;
+    }
+
+    .fixit-admin-stats article:nth-child(n+4) {
+        border-bottom: 1px solid var(--fx-border-subtle);
+    }
+
+    .fixit-admin-stats article:nth-child(n+5) {
+        border-bottom: 0;
+    }
+
+    .fixit-admin-grid-secondary {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .fixit-admin-sidebar {
+        transform: translateX(-100%);
+        box-shadow: var(--fx-shadow-dropdown);
+    }
+
+    .fixit-admin-shell.mobile-sidebar-open .fixit-admin-sidebar {
+        transform: none;
+    }
+
+    .fixit-admin-shell.mobile-sidebar-open .fixit-admin-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1035;
+        background: rgba(27, 41, 46, 0.42);
+    }
+
+    .fixit-admin-workspace,
+    .fixit-admin-shell.sidebar-collapsed .fixit-admin-workspace {
+        margin-left: 0;
+    }
+
+    .fixit-admin-topbar {
+        padding: 0 14px;
+        gap: 10px;
+    }
+
+    .fixit-admin-breadcrumb {
+        display: none;
+    }
+
+    .fixit-admin-search {
+        width: auto;
+        flex: 1;
+        margin-left: 0;
+    }
+
+    .fixit-admin-profile-name {
+        display: none;
+    }
+
+    .fixit-admin-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .fixit-admin-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .fixit-admin-stats article,
+    .fixit-admin-stats article:nth-child(2n),
+    .fixit-admin-stats article:nth-child(3n) {
+        border-right: 0;
+        border-bottom: 1px solid var(--fx-border-subtle);
+    }
+
+    .fixit-admin-stats article:last-child {
+        border-bottom: 0;
+    }
+
+    .fixit-admin-profile-btn {
+        display: none;
+    }
+}

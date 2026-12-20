@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Verifikasi Teknisi - FixIt Admin{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'admin_dashboard' %}">Dashboard Admin</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Verifikasi Teknisi</span>
+            </nav>
+            <h1>Verifikasi Teknisi</h1>
+            <p>Periksa profil dan dokumen pendukung dari penyimpanan privat sebelum menyetujui akun teknisi tampil publik.</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="btn fx-btn-outline btn-sm">Kembali ke Admin</a>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container">
+        <form method="get" class="fx-filter-bar d-flex flex-wrap align-items-end gap-3">
+            <div>
+                <label class="form-label" for="verifyStatus">Status verifikasi</label>
+                <select id="verifyStatus" name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="PENDING" {% if status == 'PENDING' %}selected{% endif %}>Menunggu</option>
+                    <option value="VERIFIED" {% if status == 'VERIFIED' %}selected{% endif %}>Terverifikasi</option>
+                    <option value="REJECTED" {% if status == 'REJECTED' %}selected{% endif %}>Ditolak</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            {% for profile in profiles %}
+            <div class="col-lg-6">
+                <article class="fx-panel fx-panel-pad h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                        <div>
+                            <h2 class="h5 fw-bold mb-1">{{ profile.display_name }}</h2>
+                            <p class="small fx-muted mb-0">{{ profile.city|default:"Area belum diisi" }} &middot; {{ profile.user.email }}</p>
+                        </div>
+                        <span class="status-badge" data-status="{{ profile.verification_status }}">{{ profile.get_verification_status_display }}</span>
+                    </div>
+
+                    <div class="border-top pt-3 mt-3">
+                        <strong class="d-block small mb-2">Dokumen pendukung</strong>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for document in profile.documents.all %}
+                            <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_document' document.pk %}"><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> {{ document.title }}</a>
+                            {% empty %}
+                            <small class="fx-muted">Belum ada dokumen yang diunggah.</small>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% if status == 'PENDING' %}
+                    <form method="post" action="{% url 'technician_verification_action' profile.pk %}" class="border-top pt-3 mt-auto">
+                        {% csrf_token %}
+                        <label class="form-label small" for="note-{{ profile.pk }}">Catatan peninjauan / alasan penolakan</label>
+                        <textarea id="note-{{ profile.pk }}" name="note" class="form-control mb-3" rows="2" placeholder="Wajib diisi bila menolak pengajuan"></textarea>
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="status" value="VERIFIED" class="btn btn-success">Setujui Teknisi</button>
+                            <button type="submit" name="status" value="REJECTED" class="btn btn-outline-danger" data-confirm="Tolak pengajuan verifikasi teknisi ini?">Tolak</button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                {% include 'components/empty_state.html' with icon='bi bi-person-check' title='Tidak ada teknisi' message='Tidak ada teknisi pada status verifikasi yang dipilih.' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Layanan Teknisi - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'technician_dashboard' %}">Dashboard Teknisi</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'technician_profile_settings' %}">Profil Profesional</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Layanan</span>
+        </nav>
+        <h1>Layanan yang Saya Kuasai</h1>
+        <p>Centang layanan aktif yang siap Anda kerjakan. Pelanggan hanya dapat memesan layanan yang terdaftar di profil Anda.</p>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container" style="max-width: 860px;">
+        <div class="fx-panel fx-panel-pad">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for service in services %}
+                    <div class="col-md-6">
+                        <label class="border rounded-3 p-3 d-flex align-items-start gap-3 w-100 h-100" style="background: var(--fx-bg); border-color: var(--fx-border) !important;">
+                            <input type="checkbox" name="services" value="{{ service.pk }}" {% if service.pk in selected_ids %}checked{% endif %} style="width: 18px; height: 18px; margin-top: 2px; accent-color: var(--fx-teal-deep);">
+                            <span>
+                                <strong class="d-block text-dark">{{ service.name }}</strong>
+                                <small class="fx-muted d-block">{{ service.category.name }}</small>
+                            </span>
+                        </label>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        {% include 'components/empty_state.html' with icon='bi bi-list-check' message='Tidak ada layanan aktif saat ini.' %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn fx-btn-primary">Simpan Layanan</button>
+                    <a href="{% url 'technician_profile_settings' %}" class="btn fx-btn-outline">Kembali ke Profil</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

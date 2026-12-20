@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ service.name }} - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'service_listing' %}">Layanan</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ service.name }}</span>
+        </nav>
+        <div class="row g-4 align-items-center mt-1">
+            <div class="col-lg-8">
+                <span class="fx-kicker">{{ service.category.name }}</span>
+                <h1>{{ service.name }}</h1>
+                <p>{{ service.description|default:"Layanan profesional untuk perbaikan, instalasi, dan perawatan rumah Anda." }}</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <span class="d-block small fx-muted mb-1">Harga mulai dari</span>
+                <strong class="d-block fs-3 mb-3">Rp {{ service.starting_price|floatformat:0 }}</strong>
+                <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_listing' %}?service={{ service.pk }}">Filter di Pencarian Teknisi</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="fx-page-body">
+    <div class="fx-container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-5">
+                <div class="rounded-4 overflow-hidden border">
+                    {% include 'components/category_image.html' with category=service.category %}
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h4 fw-bold mb-0">Teknisi yang menawarkan layanan ini</h2>
+                    <a class="btn fx-btn-outline btn-sm" href="{% url 'technician_compare' %}?service={{ service.pk }}">Bandingkan Teknisi</a>
+                </div>
+                <div class="row g-3">
+                    {% for link in technician_links %}
+                    <div class="col-md-6">
+                        <article class="fx-panel fx-panel-pad h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                {% if link.technician.user.avatar %}
+                                <img src="{{ link.technician.user.avatar.url }}" alt="Foto {{ link.technician.display_name }}" width="48" height="48" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover;">
+                                {% else %}
+                                <span class="fx-monogram fx-monogram-md" aria-hidden="true">{{ link.technician.display_name|first|upper }}</span>
+                                {% endif %}
+                                <div>
+                                    <h3 class="h6 fw-bold mb-0">{{ link.technician.display_name }}</h3>
+                                    <small class="fx-muted">{{ link.technician.city|default:"Area belum diisi" }} &middot; Rating {{ link.technician.rating_average }}</small>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <span class="fx-badge">{{ link.get_pricing_type_display }}</span>
+                                <strong class="d-block mt-2" style="color: var(--fx-teal-deep);">{{ link.price_summary }}</strong>
+                                <small class="fx-muted d-block">Estimasi durasi: {{ link.estimated_duration_minutes }} menit{% if link.warranty_days > 0 %} &middot; Garansi {{ link.warranty_days }} hari{% endif %}</small>
+                            </div>
+                            {% if link.scope_summary %}
+                            <p class="small fx-muted mb-3">{{ link.scope_summary }}</p>
+                            {% else %}
+                            <p class="small fx-muted mb-3">{{ link.technician.bio|default:"Profil profesional terdaftar di FixIt."|truncatewords:14 }}</p>
+                            {% endif %}
+                            <a class="btn fx-btn-primary btn-sm mt-auto w-100" href="{% url 'technician_detail' link.technician.pk %}">Lihat Profil &amp; Pesan</a>
+                        </article>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        {% include 'components/empty_state.html' with icon='bi bi-person-badge' title='Belum ada teknisi' message='Belum ada teknisi terverifikasi yang menawarkan layanan ini saat ini.' action_url='/technicians/' action_label='Cari teknisi lain' %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

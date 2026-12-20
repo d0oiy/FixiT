@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="title">
+  <title id="title">Quotation transparan FixIt</title>
+  <rect width="800" height="450" fill="#F1FBF5"/>
+  <circle cx="105" cy="80" r="55" fill="#00E359" opacity=".18"/>
+  <rect x="155" y="45" width="490" height="360" rx="24" fill="#FFFFFF" stroke="#00C853" stroke-width="8"/>
+  <rect x="205" y="95" width="390" height="34" rx="17" fill="#071A10"/>
+  <rect x="205" y="165" width="250" height="18" rx="9" fill="#A7DABB"/>
+  <rect x="205" y="210" width="330" height="18" rx="9" fill="#B7DEC5"/>
+  <rect x="205" y="255" width="290" height="18" rx="9" fill="#A7DABB"/>
+  <rect x="205" y="320" width="390" height="52" rx="14" fill="#00E359"/>
+  <text x="400" y="352" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#071A10">Rp 250.000</text>
+</svg>

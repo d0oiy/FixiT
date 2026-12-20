@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Detail Keluhan - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'complaint_list' %}">Keluhan</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Detail</span>
+            </nav>
+            <h1>{{ complaint.subject }}</h1>
+            <p>Pelanggan: {{ complaint.customer.username }} &middot; Teknisi: {{ complaint.booking.technician.display_name }}</p>
+        </div>
+        <span class="status-badge" data-status="{{ complaint.status }}">{{ complaint.get_status_display }}</span>
+    </div>
+</section>
+<section class="fx-page-body">
+    <div class="fx-container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <article class="fx-panel fx-panel-pad mb-4">
+                    <h2 class="h5 fw-bold mb-2">Deskripsi Pengaduan</h2>
+                    <p class="mb-4">{{ complaint.description }}</p>
+
+                    {% if complaint.technician_response %}
+                    <div class="border-top pt-3 mt-3">
+                        <h3 class="h6 fw-bold mb-1">Tanggapan Teknisi</h3>
+                        <p class="mb-0 fx-muted">{{ complaint.technician_response }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if complaint.admin_decision %}
+                    <div class="border-top pt-3 mt-3">
+                        <h3 class="h6 fw-bold mb-1">Keputusan Administrator</h3>
+                        <p class="mb-0 fx-muted">{{ complaint.admin_decision }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="border-top pt-3 mt-4">
+                        <h3 class="h6 fw-bold mb-2">Bukti Lampiran</h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for evidence in complaint.evidence.all %}
+                            <a class="btn fx-btn-outline btn-sm" href="{% url 'complaint_evidence' evidence.pk %}">
+                                <i class="bi bi-paperclip" aria-hidden="true"></i> Unduh bukti
+                            </a>
+                            {% empty %}
+                            <p class="fx-muted small mb-0">Tidak ada bukti lampiran.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </article>
+
+                <article class="fx-panel fx-panel-pad">
+                    <h2 class="h5 fw-bold mb-3">Riwayat Status</h2>
+                    <ol class="fx-timeline">
+                        {% for log in complaint.status_logs.all %}
+                        <li class="fx-timeline-item">
+                            <span class="fx-timeline-marker" aria-hidden="true"></span>
+                            <strong class="d-block small">{{ log.status }}</strong>
+                            <small class="fx-muted">{{ log.created_at }} &middot; {{ log.actor.username }}{% if log.note %} &middot; {{ log.note }}{% endif %}</small>
+                        </li>
+                        {% empty %}
+                        <li class="fx-muted small">Belum ada riwayat status.</li>
+                        {% endfor %}
+                    </ol>
+                </article>
+            </div>
+
+            <aside class="col-lg-4">
+                <div class="fx-panel fx-panel-pad">
+                    <h2 class="h5 fw-bold mb-3">Tindakan</h2>
+                    {% if request.user.is_technician and complaint.status != 'RESOLVED' and complaint.status != 'REJECTED' and complaint.status != 'CLOSED' %}
+                    <a class="btn fx-btn-primary w-100 mb-2" href="{% url 'complaint_technician_response' complaint.pk %}">Berikan Tanggapan</a>
+                    {% endif %}
+                    {% if request.user.is_admin and complaint.status != 'RESOLVED' and complaint.status != 'REJECTED' and complaint.status != 'CLOSED' %}
+                    <a class="btn fx-btn-accent w-100 mb-2" href="{% url 'complaint_decision' complaint.pk %}">Tetapkan Keputusan</a>
+                    {% endif %}
+                    <a class="btn fx-btn-outline btn-sm w-100" href="{% url 'booking_detail' complaint.booking.public_code %}">Lihat Pesanan Terkait</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

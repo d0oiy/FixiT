@@ -1,0 +1,36 @@
+<aside class="fx-ws-sidebar" aria-label="Menu pelanggan">
+    <div class="fx-ws-profile">
+        <span class="fx-monogram fx-monogram-sm" aria-hidden="true">{{ request.user.first_name|default:request.user.username|first|upper }}</span>
+        <div>
+            <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+            <small>Akun Pelanggan</small>
+        </div>
+    </div>
+
+    <nav class="fx-ws-nav">
+        <div class="fx-ws-nav-group mb-3">
+            <span class="fx-ws-nav-label">Utama</span>
+            <a class="{% if active_tab == 'overview' %}active{% endif %}" href="{% url 'customer_dashboard' %}"><i class="bi bi-grid" aria-hidden="true"></i><span>Ringkasan</span></a>
+            <a class="{% if active_tab == 'bookings' %}active{% endif %}" href="{% url 'booking_list' %}"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Pesanan Saya</span></a>
+            <a class="{% if active_tab == 'jobs' %}active{% endif %}" href="{% url 'job_list' %}"><i class="bi bi-tools" aria-hidden="true"></i><span>Pekerjaan Aktif</span></a>
+            <a class="{% if active_tab == 'payments' %}active{% endif %}" href="{% url 'payment_history' %}"><i class="bi bi-credit-card" aria-hidden="true"></i><span>Pembayaran</span></a>
+        </div>
+
+        <div class="fx-ws-nav-group mb-3">
+            <span class="fx-ws-nav-label">Layanan</span>
+            <a href="{% url 'technician_listing' %}"><i class="bi bi-search" aria-hidden="true"></i><span>Cari Teknisi</span></a>
+            <a class="{% if active_tab == 'favorites' %}active{% endif %}" href="{% url 'favorite_list' %}"><i class="bi bi-heart" aria-hidden="true"></i><span>Teknisi Favorit</span></a>
+            <a href="{% url 'technician_compare' %}"><i class="bi bi-columns-gap" aria-hidden="true"></i><span>Bandingkan Teknisi</span></a>
+            <a class="{% if active_tab == 'create_booking' %}active{% endif %}" href="{% url 'create_booking' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>Pesan Layanan</span></a>
+            <a class="{% if active_tab == 'address' %}active{% endif %}" href="{% url 'address_create' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Tambah Alamat</span></a>
+        </div>
+
+        <div class="fx-ws-nav-group">
+            <span class="fx-ws-nav-label">Dukungan</span>
+            <a class="{% if active_tab == 'notifications' %}active{% endif %}" href="{% url 'notification_list' %}"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifikasi</span></a>
+            <a class="{% if active_tab == 'reviews' %}active{% endif %}" href="{% url 'review_list' %}"><i class="bi bi-star" aria-hidden="true"></i><span>Ulasan Saya</span></a>
+            <a class="{% if active_tab == 'complaints' %}active{% endif %}" href="{% url 'complaint_list' %}"><i class="bi bi-chat-square-text" aria-hidden="true"></i><span>Keluhan Saya</span></a>
+        </div>
+    </nav>
+</aside>
+<div class="fx-ws-overlay" data-ws-overlay></div>

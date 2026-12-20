@@ -1,0 +1,10 @@
+.venv/
+.env
+*.log
+__pycache__/
+*.py[cod]
+db.sqlite3
+media/
+private_media/
+*.sql
+.DS_Store

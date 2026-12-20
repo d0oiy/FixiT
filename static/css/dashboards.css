@@ -1,0 +1,331 @@
+/* ==========================================================================
+   FIXIT WORKSPACE SHELLS — CUSTOMER & TECHNICIAN DASHBOARDS
+   Calm operational clarity: grouped sidebar, priority action banner, crisp data
+   ========================================================================== */
+
+.fx-ws-shell {
+    display: grid;
+    grid-template-columns: var(--fx-sidebar-width) minmax(0, 1fr);
+    min-height: calc(100vh - var(--fx-nav-height));
+    background-color: var(--fx-bg);
+}
+
+.fx-ws-sidebar {
+    background-color: var(--fx-white);
+    border-right: 1px solid var(--fx-border);
+    padding: 1.25rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.fx-ws-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--fx-radius-md);
+    background-color: var(--fx-bg);
+    border: 1px solid var(--fx-border-subtle);
+}
+
+.fx-ws-profile strong {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--fx-ink);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.fx-ws-profile small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--fx-muted);
+    margin-top: 0.15rem;
+}
+
+.fx-ws-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.fx-ws-nav-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--fx-muted);
+    padding: 0 0.75rem;
+    margin-bottom: 0.35rem;
+}
+
+.fx-ws-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--fx-radius-sm);
+    color: var(--fx-ink-soft);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color var(--fx-dur-fast), color var(--fx-dur-fast);
+}
+
+.fx-ws-nav a i {
+    font-size: 1rem;
+    color: var(--fx-muted);
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.fx-ws-nav a:hover {
+    background-color: var(--fx-cream-soft);
+    color: var(--fx-brown);
+}
+
+.fx-ws-nav a:hover i {
+    color: var(--fx-orange-deep);
+}
+
+.fx-ws-nav a.active {
+    background-color: var(--fx-orange-soft);
+    color: var(--fx-brown);
+    box-shadow: inset 3px 0 0 var(--fx-orange);
+}
+
+.fx-ws-nav a.active i {
+    color: var(--fx-orange-deep);
+}
+
+.fx-ws-main {
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    min-width: 0;
+}
+
+.fx-ws-mobile-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--fx-white);
+    border-bottom: 1px solid var(--fx-border);
+}
+
+.fx-ws-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--fx-border);
+}
+
+.fx-ws-header h1 {
+    font-family: var(--fx-font-display);
+    font-weight: 400;
+    font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+    margin: 0 0 0.25rem;
+}
+
+.fx-ws-header p {
+    margin: 0;
+    color: var(--fx-muted);
+    font-size: var(--fx-text-sm);
+}
+
+/* Metric Strip (flat ruled cells instead of 4 floating glowing cards) */
+.fx-metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    background: var(--fx-white);
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-lg);
+    overflow: hidden;
+    margin-bottom: 1.75rem;
+}
+
+.fx-metric-cell {
+    padding: 1.15rem 1.35rem;
+    border-right: 1px solid var(--fx-border-subtle);
+    min-width: 0;
+}
+
+.fx-metric-cell:last-child {
+    border-right: 0;
+}
+
+.fx-metric-cell span {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--fx-muted);
+    margin-bottom: 0.35rem;
+}
+
+.fx-metric-cell strong {
+    display: block;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 700;
+    color: var(--fx-ink);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.fx-metric-cell small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--fx-muted);
+    margin-top: 0.25rem;
+}
+
+/* Highlighted Priority Booking / Attention Panel */
+.fx-focus-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.35rem 1.5rem;
+    background: var(--fx-surface-dark);
+    color: var(--fx-white);
+    border-radius: var(--fx-radius-lg);
+    margin-bottom: 1.75rem;
+}
+
+.fx-focus-panel .fx-kicker {
+    color: var(--fx-cream);
+    margin-bottom: 0.3rem;
+}
+
+.fx-focus-panel h2 {
+    color: var(--fx-white);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+}
+
+.fx-focus-panel p {
+    color: #EDE3D5;
+    margin: 0;
+    font-size: var(--fx-text-sm);
+}
+
+.fx-ws-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.fx-list-clean {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.fx-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.95rem 1.35rem;
+    border-bottom: 1px solid var(--fx-border-subtle);
+}
+
+.fx-list-row:last-child {
+    border-bottom: 0;
+}
+
+.fx-list-row strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--fx-ink);
+}
+
+.fx-list-row small {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--fx-muted);
+}
+
+.fx-ws-overlay {
+    display: none;
+}
+
+@media (max-width: 1099.98px) {
+    .fx-ws-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 899.98px) {
+    .fx-ws-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-ws-mobile-bar {
+        display: flex;
+    }
+
+    .fx-ws-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(290px, 84vw);
+        z-index: 1050;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform var(--fx-dur-base) var(--fx-ease);
+        box-shadow: var(--fx-shadow-dropdown);
+    }
+
+    .fx-ws-shell.is-sidebar-open .fx-ws-sidebar {
+        transform: none;
+    }
+
+    .fx-ws-shell.is-sidebar-open .fx-ws-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1045;
+        background: rgba(27, 41, 46, 0.42);
+    }
+
+    .fx-ws-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.85rem;
+    }
+
+    .fx-focus-panel {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .fx-metrics-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fx-metric-cell {
+        border-bottom: 1px solid var(--fx-border-subtle);
+    }
+
+    .fx-metric-cell:nth-child(2n) {
+        border-right: 0;
+    }
+}
+
+@media (max-width: 479.98px) {
+    .fx-metrics-bar {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-metric-cell {
+        border-right: 0;
+    }
+}

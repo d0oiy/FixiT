@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Bandingkan Teknisi - FixIt{% endblock %}
+{% block content %}
+<section class="fx-page-header">
+    <div class="fx-container">
+        <nav class="fx-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'technician_listing' %}">Temukan Teknisi</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Bandingkan</span>
+        </nav>
+        <h1>Bandingkan Teknisi</h1>
+        <p>Bandingkan tarif layanan, model harga, rating nyata, pengalaman, dan ketersediaan teknisi terverifikasi.</p>
+    </div>
+</section>
+
+<section class="fx-page-body">
+    <div class="fx-container">
+        <form method="get" class="fx-filter-bar d-flex flex-wrap align-items-end gap-3">
+            <div class="flex-grow-1" style="max-width: 340px;">
+                <label class="form-label" for="compareService">Bandingkan berdasarkan layanan</label>
+                <select id="compareService" name="service" class="form-select">
+                    <option value="">Semua layanan (tampilkan layanan utama)</option>
+                    {% for s in services %}
+                    <option value="{{ s.id }}" {% if selected_service and selected_service.id == s.id %}selected{% endif %}>{{ s.name }} ({{ s.category.name }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn fx-btn-primary">Bandingkan</button>
+        </form>
+
+        {% if rows %}
+        <div class="fx-panel table-card">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Teknisi</th>
+                            <th>Layanan</th>
+                            <th>Model Harga</th>
+                            <th>Tarif / Estimasi</th>
+                            <th>Garansi</th>
+                            <th>Rating &amp; Ulasan</th>
+                            <th>Pengalaman</th>
+                            <th>Lokasi &amp; Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            <td>
+                                <strong>{{ row.technician.display_name }}</strong>
+                                <span class="d-block small" style="color: var(--fx-success-fg);">Terverifikasi</span>
+                            </td>
+                            <td>{% if row.tech_service %}{{ row.tech_service.service.name }}{% else %}<span class="fx-muted">-</span>{% endif %}</td>
+                            <td>{% if row.tech_service %}<span class="fx-badge">{{ row.tech_service.get_pricing_type_display }}</span>{% else %}-{% endif %}</td>
+                            <td class="fw-semibold">{% if row.tech_service %}{{ row.tech_service.price_summary }}{% else %}-{% endif %}</td>
+                            <td>{% if row.tech_service and row.tech_service.warranty_days > 0 %}{{ row.tech_service.warranty_days }} hari{% else %}Tanpa garansi{% endif %}</td>
+                            <td>
+                                <strong><i class="bi bi-star-fill me-1" style="color: #B47908;" aria-hidden="true"></i>{{ row.technician.rating_average }}</strong>
+                                <small class="d-block fx-muted">{{ row.technician.review_count }} ulasan</small>
+                            </td>
+                            <td>{{ row.technician.experience_years }} tahun</td>
+                            <td>
+                                <span class="d-block">{{ row.technician.city|default:"-" }}</span>
+                                <small class="{% if row.technician.is_available %}text-success fw-semibold{% else %}fx-muted{% endif %}">
+                                    {% if row.technician.is_available %}Tersedia{% else %}Tidak tersedia{% endif %}
+                                </small>
+                            </td>
+                            <td><a class="btn fx-btn-primary btn-sm" href="{% url 'technician_detail' row.technician.pk %}">Profil</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        {% include 'components/empty_state.html' with icon='bi bi-columns-gap' title='Belum ada data pembanding' message='Pilih layanan lain untuk membandingkan teknisi yang menawarkan layanan tersebut.' action_url='/technicians/' action_label='Cari Teknisi' %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

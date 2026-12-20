@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Teknisi Favorit - FixIt{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboards.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="fx-ws-mobile-bar">
+    <strong>Ruang Pelanggan</strong>
+    <button type="button" class="btn fx-btn-outline btn-sm" data-ws-toggle aria-expanded="false" aria-label="Buka menu pelanggan">
+        <i class="bi bi-list" aria-hidden="true"></i> Menu
+    </button>
+</div>
+
+<div class="fx-ws-shell">
+    {% include 'components/workspace_sidebar_customer.html' with active_tab='favorites' %}
+
+    <section class="fx-ws-main" aria-label="Daftar teknisi favorit">
+        <div class="fx-ws-header">
+            <div>
+                <span class="fx-kicker">Tersimpan</span>
+                <h1>Teknisi Favorit Saya</h1>
+                <p>Simpan teknisi terpercaya untuk pemesanan ulang atau perbandingan layanan di kemudian hari.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn fx-btn-outline" href="{% url 'technician_compare' %}">Bandingkan Teknisi</a>
+                <a class="btn fx-btn-primary" href="{% url 'technician_listing' %}">Cari Teknisi</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for fav in favorites %}
+            <div class="col-md-6 col-lg-4">
+                <article class="fx-panel fx-panel-pad h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        {% if fav.technician.user.avatar %}
+                        <img src="{{ fav.technician.user.avatar.url }}" alt="Foto {{ fav.technician.display_name }}" width="48" height="48" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover;">
+                        {% else %}
+                        <span class="fx-monogram fx-monogram-md" aria-hidden="true">{{ fav.technician.display_name|first|upper }}</span>
+                        {% endif %}
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">{{ fav.technician.display_name }}</h2>
+                            <small class="fx-muted">{{ fav.technician.city|default:"Area layanan" }} &middot; Rating {{ fav.technician.rating_average }}</small>
+                        </div>
+                    </div>
+                    <p class="small fx-muted mb-3">{{ fav.technician.bio|default:"Teknisi terdaftar di FixIt."|truncatewords:16 }}</p>
+                    <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top">
+                        <a class="btn fx-btn-primary btn-sm flex-grow-1" href="{% url 'technician_detail' fav.technician.pk %}">Lihat Profil</a>
+                        <a class="btn fx-btn-outline btn-sm" href="{% url 'toggle_favorite' fav.technician.pk %}">Hapus</a>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                {% include 'components/empty_state.html' with icon='bi bi-heart' title='Belum ada teknisi favorit' message='Buka profil teknisi yang Anda sukai lalu klik Simpan ke Favorit.' action_url='/technicians/' action_label='Jelajahi Teknisi' %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

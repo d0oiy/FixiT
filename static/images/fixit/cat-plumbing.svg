@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-label="Ilustrasi teknis instalasi pipa dan sanitasi rumah">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F1F6F4"/>
+      <stop offset="100%" stop-color="#E3ECE9"/>
+    </linearGradient>
+    <linearGradient id="pipe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#32737D"/>
+      <stop offset="48%" stop-color="#4B9DA9"/>
+      <stop offset="100%" stop-color="#275C64"/>
+    </linearGradient>
+    <linearGradient id="pipeH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4B9DA9"/>
+      <stop offset="55%" stop-color="#32737D"/>
+      <stop offset="100%" stop-color="#234F56"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="720" fill="url(#wall)"/>
+  <!-- Subtle tile wainscoting lines -->
+  <g stroke="#D1DDD9" stroke-width="1.5" opacity="0.75">
+    <line x1="0" y1="440" x2="960" y2="440"/>
+    <line x1="0" y1="530" x2="960" y2="530"/>
+    <line x1="0" y1="620" x2="960" y2="620"/>
+    <line x1="160" y1="440" x2="160" y2="720"/>
+    <line x1="320" y1="440" x2="320" y2="720"/>
+    <line x1="480" y1="440" x2="480" y2="720"/>
+    <line x1="640" y1="440" x2="640" y2="720"/>
+    <line x1="800" y1="440" x2="800" y2="720"/>
+  </g>
+  <!-- Warm oak countertop shelf -->
+  <rect x="120" y="210" width="720" height="32" rx="4" fill="#C9AE8A"/>
+  <rect x="120" y="236" width="720" height="6" fill="#A98D68"/>
+  <!-- Ceramic undermount sink silhouette -->
+  <path d="M295 242 H665 L645 316 Q638 338 612 338 H348 Q322 338 315 316 Z" fill="#FFFFFF" stroke="#CFDAD6" stroke-width="2"/>
+  <rect x="448" y="338" width="64" height="18" rx="3" fill="#B9C8C4"/>
+  <!-- Minimalist brushed faucet above counter -->
+  <path d="M480 210 V132 Q480 96 516 96 H548 Q582 96 582 128 V148" fill="none" stroke="#263238" stroke-width="18" stroke-linecap="round"/>
+  <rect x="460" y="200" width="40" height="12" rx="4" fill="#263238"/>
+  <!-- Faucet handle -->
+  <rect x="434" y="168" width="38" height="9" rx="4" fill="#263238"/>
+  <circle cx="472" cy="172" r="9" fill="#32737D"/>
+  <!-- Vertical drain pipe to P-trap -->
+  <rect x="462" y="356" width="36" height="98" fill="url(#pipe)"/>
+  <!-- Flange collar -->
+  <rect x="452" y="394" width="56" height="16" rx="4" fill="#263238"/>
+  <!-- P-trap U-bend -->
+  <path d="M480 454 V536 Q480 598 544 598 Q608 598 608 536 V490 Q608 452 648 452 H815" fill="none" stroke="url(#pipeH)" stroke-width="36" stroke-linecap="butt"/>
+  <!-- Inner highlight line for cylindrical depth -->
+  <path d="M472 454 V536 Q480 584 544 584 Q598 584 598 536 V490 Q598 442 648 442 H815" fill="none" stroke="#91C6BC" stroke-width="4" opacity="0.55"/>
+  <!-- Slip-joint coupling nuts -->
+  <rect x="452" y="472" width="56" height="18" rx="4" fill="#E37434"/>
+  <rect x="580" y="502" width="56" height="18" rx="4" fill="#E37434"/>
+  <rect x="782" y="424" width="22" height="56" rx="4" fill="#263238"/>
+  <!-- Wall shut-off valve (left) -->
+  <rect x="195" y="454" width="120" height="22" fill="url(#pipeH)"/>
+  <circle cx="315" cy="465" r="24" fill="#FFFFFF" stroke="#263238" stroke-width="4"/>
+  <circle cx="315" cy="465" r="7" fill="#E37434"/>
+  <rect x="295" y="420" width="40" height="8" rx="4" fill="#263238"/>
+  <line x1="315" y1="428" x2="315" y2="444" stroke="#263238" stroke-width="5"/>
+  <!-- Braided supply line to faucet -->
+  <path d="M315 441 C315 360 390 320 426 242" fill="none" stroke="#7A8D93" stroke-width="7" stroke-dasharray="10 4"/>
+  <!-- Cream accent wall plate on left -->
+  <rect x="180" y="432" width="16" height="66" rx="4" fill="#F6F3C2" stroke="#D1CB94" stroke-width="2"/>
+  <!-- Minimal wrench silhouette resting at bottom left -->
+  <g transform="translate(150 618) rotate(-8)">
+    <rect x="0" y="0" width="168" height="14" rx="7" fill="#263238"/>
+    <circle cx="10" cy="7" r="16" fill="#263238"/>
+    <rect x="-8" y="1" width="20" height="12" rx="2" fill="#E3ECE9"/>
+    <circle cx="164" cy="7" r="13" fill="#263238"/>
+    <circle cx="164" cy="7" r="5" fill="#E3ECE9"/>
+  </g>
+</svg>
